@@ -21,6 +21,7 @@
     gh
     git
     gita
+    gptfdisk
     hyprlock
     hyprpicker
     imagemagick
@@ -32,6 +33,7 @@
     libnotify
     libxkbcommon
     llama-cpp
+    lm_sensors
     mprime
     mpv
     neovim
@@ -39,8 +41,10 @@
     noctalia-shell
     obs-studio
     ollama
+    openclaw
     opencode
     parallel-full
+    parted
     pavucontrol
     pkg-config
     playerctl
@@ -52,6 +56,7 @@
     libsForQt5.qtquickcontrols2
     libsForQt5.qtsvg
     pkgs.kdePackages.qtvirtualkeyboard
+    msr-tools
     rofi
     smartmontools
     starship
@@ -61,6 +66,7 @@
     texliveFull
     tofi
     unzip
+    ventoy-full
     vesktop
     vicinae
     vscode
@@ -72,6 +78,7 @@
     zathura
     zathuraPkgs.zathura_pdf_poppler
     zen-browser.packages.${system}.default
+    zenmonitor
     zsh
     (let
       matugenFixed = pkgs.writeShellScriptBin "matugen" ''
