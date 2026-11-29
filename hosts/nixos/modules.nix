@@ -13,6 +13,7 @@
     ../../modules/optional/broot.nix
     ../../modules/optional/btop.nix
     ../../modules/optional/ccache.nix
+    ../../modules/optional/codex.nix
     ../../modules/optional/curl.nix
     ../../modules/optional/deploy-rs.nix
     ../../modules/optional/desktop.nix
