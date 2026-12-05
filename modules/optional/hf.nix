@@ -4,5 +4,5 @@
   ...
 }:
 {
-  environment.systemPackages = [ pkgs.hugging-face-cli ];
+  environment.systemPackages = [ pkgs.huggingface-cli ];
 }
