@@ -3,6 +3,8 @@
     ../../modules/hardware/cpu-amd.nix
     ../../modules/hardware/gpu-amd.nix
     ../../modules/hardware/laptop.nix
+
+    # keep-sorted start
     ../../modules/optional/bat.nix
     ../../modules/optional/bibata-cursors.nix
     ../../modules/optional/blink-cmp.nix
@@ -19,13 +21,14 @@
     ../../modules/optional/foot.nix
     ../../modules/optional/fzf.nix
     ../../modules/optional/gcc.nix
-    ../../modules/optional/gita.nix
     ../../modules/optional/git.nix
+    ../../modules/optional/gita.nix
     ../../modules/optional/infisical.nix
     ../../modules/optional/iwd.nix
     ../../modules/optional/java.nix
     ../../modules/optional/jdt-language-server.nix
     ../../modules/optional/jq.nix
+    ../../modules/optional/keep-sorted.nix
     ../../modules/optional/lz4.nix
     ../../modules/optional/microfetch.nix
     ../../modules/optional/neovim.nix
@@ -51,5 +54,6 @@
     ../../modules/optional/yami.nix
     ../../modules/optional/yazi.nix
     ../../modules/optional/zsh.nix
+    # keep-sorted end
   ];
 }

@@ -3,6 +3,7 @@
     ../../modules/hardware/cpu-amd.nix
     ../../modules/hardware/gpu-nvidia.nix
 
+    # keep-sorted start
     ../../modules/optional/activate-linux.nix
     ../../modules/optional/android-tools.nix
     ../../modules/optional/astyle.nix
@@ -40,6 +41,7 @@
     ../../modules/optional/jdt-language-server.nix
     ../../modules/optional/jq.nix
     ../../modules/optional/kdeconnect.nix
+    ../../modules/optional/keep-sorted.nix
     ../../modules/optional/latest-kernel.nix
     ../../modules/optional/libnotify.nix
     ../../modules/optional/location.nix
@@ -49,15 +51,15 @@
     ../../modules/optional/neovim.nix
     ../../modules/optional/nh.nix
     ../../modules/optional/niri.nix
-    ../../modules/optional/nix-ld.nix
     ../../modules/optional/nix-graph.nix
+    ../../modules/optional/nix-ld.nix
     ../../modules/optional/nix-tree.nix
     ../../modules/optional/nixfmt.nix
     ../../modules/optional/noctalia.nix
     ../../modules/optional/nvidia-container-toolkit.nix
     ../../modules/optional/opencode.nix
-    ../../modules/optional/pinentry-curses.nix
     ../../modules/optional/pi.nix
+    ../../modules/optional/pinentry-curses.nix
     ../../modules/optional/pkg-config.nix
     ../../modules/optional/playerctl.nix
     ../../modules/optional/podman.nix
@@ -75,8 +77,8 @@
     ../../modules/optional/tailscale.nix
     ../../modules/optional/tex.nix
     ../../modules/optional/tofi.nix
-    ../../modules/optional/tree.nix
     ../../modules/optional/tree-sitter.nix
+    ../../modules/optional/tree.nix
     ../../modules/optional/umbriel.nix
     ../../modules/optional/unzip.nix
     ../../modules/optional/wev.nix
@@ -88,5 +90,6 @@
     ../../modules/optional/yubikey.nix
     ../../modules/optional/zathura.nix
     ../../modules/optional/zsh.nix
+    # keep-sorted end
   ];
 }

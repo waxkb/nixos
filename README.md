@@ -62,6 +62,24 @@ hardware, loops through every optional module, optionally registers the host
 with deploy-rs, and commits the new `hosts/<name>/` directory so Nix flakes can
 see it.
 
+## Formatting
+
+Nix files are formatted with `nixfmt`. Lists wrapped in
+`# keep-sorted start` / `# keep-sorted end` comments are also sorted by
+[keep-sorted](https://github.com/google/keep-sorted), which keeps the host
+module lists alphabetical without reordering the rest of the file.
+
+```sh
+nix fmt            # keep-sorted + nixfmt over all Nix files
+nix flake check    # includes a keep-sorted --mode=lint check
+```
+
+`nix fmt` skips the generated `hardware-configuration.nix` files. To keep a
+new list sorted automatically, wrap its entries in the same markers. For a
+plain list, keep it contiguous: blank lines and section headers inside a block
+are moved around by the sorter (the flake `inputs` block uses
+`block=yes newline_separated=yes` to allow blank lines between entries).
+
 ## Common commands
 
 ```sh

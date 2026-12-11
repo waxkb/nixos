@@ -2,20 +2,11 @@
   description = "waxkb NixOS flake";
 
   inputs = {
+    # keep-sorted start block=yes newline_separated=yes prefix_order=nixpkgs
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     deploy-rs = {
       url = "github:serokell/deploy-rs";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    hjem = {
-      url = "github:feel-co/hjem";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    noctalia = {
-      url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -24,15 +15,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    pi = {
-      url = "github:lukasl-dev/pi.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    umbriel.url = "github:noctalia-dev/umbriel/cachix";
-
-    spotatui = {
-      url = "github:LargeModGames/spotatui";
+    hjem = {
+      url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -46,15 +30,33 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    pi = {
+      url = "github:lukasl-dev/pi.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     skwd-wall = {
       url = "github:liixini/skwd-wall/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    spotatui = {
+      url = "github:LargeModGames/spotatui";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+
     yami = {
       url = "github:Trendorin/yami";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # keep-sorted end
   };
 
   outputs =
@@ -107,6 +109,67 @@
         }
       ) deployedHosts;
 
-      checks = builtins.mapAttrs (_: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
+      checks = lib.mapAttrs (
+        system: deployLib:
+        deployLib.deployChecks self.deploy
+        // {
+          keep-sorted =
+            let
+              pkgs = nixpkgs.legacyPackages.${system};
+            in
+            pkgs.runCommandLocal "keep-sorted-check"
+              {
+                nativeBuildInputs = [ pkgs.keep-sorted ];
+              }
+              ''
+                find ${./.} -type f -name '*.nix' -print0 \
+                  | xargs -0 keep-sorted --mode=lint
+                touch $out
+              '';
+        }
+      ) deploy-rs.lib;
+
+      formatter = lib.mapAttrs (
+        system: _:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.writeShellApplication {
+          name = "fmt";
+          runtimeInputs = [
+            pkgs.keep-sorted
+            pkgs.nixfmt-rs
+          ];
+          text = ''
+            if [ "$#" -eq 0 ]; then
+              set -- .
+            fi
+
+            files=()
+            for path in "$@"; do
+              if [ -d "$path" ]; then
+                while IFS= read -r -d "" file; do
+                  files+=("$file")
+                done < <(
+                  find "$path" -type f -name '*.nix' \
+                    -not -path '*/.git/*' \
+                    -not -path '*/result/*' \
+                    -not -name 'hardware-configuration.nix' \
+                    -print0
+                )
+              else
+                files+=("$path")
+              fi
+            done
+
+            if [ "''${#files[@]}" -eq 0 ]; then
+              exit 0
+            fi
+
+            keep-sorted "''${files[@]}"
+            nixfmt "''${files[@]}"
+          '';
+        }
+      ) deploy-rs.lib;
     };
 }

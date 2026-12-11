@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   # NVIDIA dGPU / primary GPU. Selected by the installer when
   # `lspci` shows a NVIDIA VGA/3D controller.
