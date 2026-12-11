@@ -2,6 +2,7 @@
   imports = [
     ../../modules/hardware/cpu-amd.nix
 
+    # keep-sorted start
     ../../modules/optional/btop.nix
     ../../modules/optional/envfs.nix
     ../../modules/optional/fast.nix
@@ -14,5 +15,6 @@
     ../../modules/optional/server-laptop.nix
     ../../modules/optional/starship.nix
     ../../modules/optional/zsh.nix
+    # keep-sorted end
   ];
 }

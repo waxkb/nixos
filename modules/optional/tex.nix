@@ -6,23 +6,25 @@
 let
   tex = pkgs.texliveSmall.withPackages (
     ps: with ps; [
-      latexmk
-      thmtools
-      tikz-cd
-      mdframed
-      newtx
-      zref
-      needspace
-      mhchem
-      siunitx
-      latexindent
-      fancyhdr
+      # keep-sorted start
+      babel
+      biber
       biblatex
       biblatex-chicago
-      biber
       csquotes
-      babel
+      fancyhdr
+      latexindent
+      latexmk
+      mdframed
+      mhchem
+      needspace
+      newtx
+      siunitx
+      thmtools
+      tikz-cd
       xstring
+      zref
+      # keep-sorted end
     ]
   );
 in
