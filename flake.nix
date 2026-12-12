@@ -5,6 +5,14 @@
     # keep-sorted start block=yes newline_separated=yes prefix_order=nixpkgs
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Betelgeuse, a llama.cpp fork (local inference engine for Qwen4-class
+    # MoE models). Ships upstream llama.cpp's build-style flake verbatim:
+    # packages, overlay, legacyPackages — not just a dev shell.
+    betelgeuse = {
+      url = "github:Betelgeuse-AI/Betelgeuse";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     deploy-rs = {
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
