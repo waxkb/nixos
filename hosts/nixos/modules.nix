@@ -4,7 +4,6 @@
     ../../modules/hardware/gpu-nvidia.nix
 
     # keep-sorted start
-    ../../modules/optional/rtk.nix
     ../../modules/optional/activate-linux.nix
     ../../modules/optional/android-tools.nix
     ../../modules/optional/astyle.nix
@@ -27,6 +26,7 @@
     ../../modules/optional/foot.nix
     ../../modules/optional/fzf.nix
     ../../modules/optional/gcc.nix
+    ../../modules/optional/git-filter-repo.nix
     ../../modules/optional/git.nix
     ../../modules/optional/gita.nix
     ../../modules/optional/glide.nix
@@ -67,6 +67,7 @@
     ../../modules/optional/power.nix
     ../../modules/optional/python.nix
     ../../modules/optional/ripgrep.nix
+    ../../modules/optional/rtk.nix
     ../../modules/optional/shfmt.nix
     ../../modules/optional/sound.nix
     ../../modules/optional/spotatui.nix
