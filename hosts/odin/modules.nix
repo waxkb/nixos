@@ -5,17 +5,17 @@
 
     # keep-sorted start
     ../../modules/optional/activate-linux.nix
-    ../../modules/optional/android-tools.nix
+    # ../../modules/optional/android-tools.nix
     ../../modules/optional/astyle.nix
     ../../modules/optional/bat.nix
     # ../../modules/optional/betelgeuse.nix
     ../../modules/optional/bibata-cursors.nix
     ../../modules/optional/blink-cmp.nix
-    ../../modules/optional/bluetooth.nix
+    # ../../modules/optional/bluetooth.nix
     ../../modules/optional/broot.nix
     ../../modules/optional/btop.nix
     ../../modules/optional/ccache.nix
-    ../../modules/optional/codex.nix
+    # ../../modules/optional/codex.nix
     ../../modules/optional/curl.nix
     ../../modules/optional/deploy-rs.nix
     ../../modules/optional/desktop.nix
@@ -31,7 +31,7 @@
     ../../modules/optional/git.nix
     ../../modules/optional/gita.nix
     ../../modules/optional/glide.nix
-    ../../modules/optional/google-chrome.nix
+    # ../../modules/optional/google-chrome.nix
     ../../modules/optional/greetd.nix
     ../../modules/optional/hf.nix
     ../../modules/optional/hyperfine.nix
@@ -42,7 +42,7 @@
     ../../modules/optional/java.nix
     ../../modules/optional/jdt-language-server.nix
     ../../modules/optional/jq.nix
-    ../../modules/optional/kdeconnect.nix
+    # ../../modules/optional/kdeconnect.nix
     ../../modules/optional/keep-sorted.nix
     ../../modules/optional/latest-kernel.nix
     ../../modules/optional/libnotify.nix
@@ -62,7 +62,7 @@
     ../../modules/optional/opencode.nix
     ../../modules/optional/pi-bolt.nix
     # ../../modules/optional/pi.nix
-    ../../modules/optional/pinentry-curses.nix
+    # ../../modules/optional/pinentry-curses.nix
     ../../modules/optional/pkg-config.nix
     ../../modules/optional/playerctl.nix
     ../../modules/optional/podman.nix
@@ -72,14 +72,14 @@
     ../../modules/optional/rtk.nix
     ../../modules/optional/shfmt.nix
     ../../modules/optional/sound.nix
-    ../../modules/optional/spotatui.nix
+    # ../../modules/optional/spotatui.nix
     ../../modules/optional/starship.nix
     ../../modules/optional/stdenv-cc.nix
     ../../modules/optional/stow.nix
     ../../modules/optional/stylua.nix
     ../../modules/optional/surge-downloader.nix
     ../../modules/optional/tailscale.nix
-    ../../modules/optional/tex.nix
+    # ../../modules/optional/tex.nix
     ../../modules/optional/tofi.nix
     ../../modules/optional/tree-sitter.nix
     ../../modules/optional/tree.nix
@@ -90,7 +90,7 @@
     ../../modules/optional/wl-clipboard.nix
     ../../modules/optional/xwayland-satellite.nix
     ../../modules/optional/yazi.nix
-    ../../modules/optional/yt-dlp.nix
+    # ../../modules/optional/yt-dlp.nix
     ../../modules/optional/yubikey.nix
     ../../modules/optional/zathura.nix
     ../../modules/optional/zsh.nix
