@@ -83,6 +83,9 @@
           config = lib.nixosSystem {
             system = meta.system;
             modules = [
+              # Hostname defaults to the host directory name (single source of
+              # truth); host modules listed later can still override it.
+              { networking.hostName = name; }
               (./hosts + "/${name}")
               ./modules/global
             ];
@@ -100,7 +103,7 @@
       deploy.nodes = lib.mapAttrs' (
         name: host:
         lib.nameValuePair name {
-          hostname = host.meta.deploy.hostname;
+          hostname = host.meta.deploy.hostname or name;
           profiles.system = {
             sshUser = host.meta.deploy.sshUser;
             user = "root";

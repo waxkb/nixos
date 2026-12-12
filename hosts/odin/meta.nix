@@ -3,7 +3,6 @@
 
   deploy = {
     enable = false;
-    hostname = "nixos";
     sshUser = "root";
   };
 }
