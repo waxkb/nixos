@@ -15,6 +15,11 @@ let
   betelgeuse =
     inputs.betelgeuse.packages.${pkgs.stdenv.hostPlatform.system}.cuda.overrideAttrs
       (old: {
+        # src/moe-uring.h includes <liburing.h> unconditionally, but the fork's
+        # flake does not list liburing as a dependency, so the build fails
+        # with "fatal error: liburing.h: No such file or directory".
+        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.liburing ];
+
         # Send the host and CUDA compilers through ccache so repeat builds of
         # betelgeuse are cheap.
         cmakeFlags = (old.cmakeFlags or [ ]) ++ [
