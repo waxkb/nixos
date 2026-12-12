@@ -16,6 +16,7 @@ hosts/<name>/
 modules/global/           # non-optional system base
 modules/hardware/         # CPU/GPU/laptop modules
 modules/optional/         # everything that can be added or left out
+pkgs/pi-bolt-plugins/     # Pi extensions compiled into the pi-bolt launcher
 ```
 
 A host is added or removed simply by creating/removing its directory; there is
