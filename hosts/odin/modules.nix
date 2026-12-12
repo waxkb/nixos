@@ -60,7 +60,8 @@
     ../../modules/optional/noctalia.nix
     ../../modules/optional/nvidia-container-toolkit.nix
     ../../modules/optional/opencode.nix
-    ../../modules/optional/pi.nix
+    ../../modules/optional/pi-bolt.nix
+    # ../../modules/optional/pi.nix
     ../../modules/optional/pinentry-curses.nix
     ../../modules/optional/pkg-config.nix
     ../../modules/optional/playerctl.nix

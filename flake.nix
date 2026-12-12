@@ -48,6 +48,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    pi-bolt-nix = {
+      url = "github:Shrub24/Pi-Bolt.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     skwd-wall = {
       url = "github:liixini/skwd-wall/nix";
       inputs.nixpkgs.follows = "nixpkgs";
