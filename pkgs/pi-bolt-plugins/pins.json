@@ -1,0 +1,14 @@
+{
+  "@juicesharp/rpiv-ask-user-question": {
+    "version": "2.16.0",
+    "hash": "sha512-xUXndMiLYYIIvQX9DWL357796Ub7Ji/3d1NTNtZ/kH1tUvGingJvWoBSxS2FaUgAOLPU0QK/zG4tvuBEQ3lQ8w=="
+  },
+  "@juicesharp/rpiv-config": {
+    "version": "2.16.0",
+    "hash": "sha512-T4nN/hlBYhPABUZubxDUj6nW0i+aRBjagHy3GmqJcEzHVpnLMR32V7EDDAwV7d98nmOkcuSdQi7RZPtMwt6VpA=="
+  },
+  "pi-context-usage": {
+    "version": "2.1.1",
+    "hash": "sha512-KGdflXthPrxH9+ymlGnxjKiiyQxFs3Q2y+ZhulLaBO9S8cyogDtfHsgM94k+HFn9lZ4gvha6QXYU5/FO645yvA=="
+  }
+}

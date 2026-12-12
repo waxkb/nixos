@@ -1,10 +1,3 @@
-# Pi-Bolt plugins compiled into the launcher, replacing what used to be
-# installed by hand into ~/.pi/agent (settings.json "packages" entries, and the
-# extension file `rtk init --agent pi --global` writes).
-#
-# Recipes: docs/guides/plugins.md in Pi-Bolt.nix. `pkgs` here is a nixpkgs
-# instance with inputs.pi-bolt-nix.overlays.default applied, so the builders
-# come from its plugin scope.
 {
   pkgs,
   ...
@@ -12,13 +5,27 @@
 let
   inherit (pkgs.piBoltPlugins) buildPiBoltPlugin fetchNpmPackage;
 
+  # npm pins live in pins.json so ./update.sh can rewrite them from the
+  # registry without touching Nix: npm publishes each tarball's SRI hash as
+  # dist.integrity, which is the `hash` fetchNpmPackage takes.
+  pins = builtins.fromJSON (builtins.readFile ./pins.json);
+
+  # The unpacked package directory of a pinned npm package.
+  npm =
+    name:
+    fetchNpmPackage {
+      pname = name;
+      inherit (pins.${name}) version hash;
+    };
+
   # RTK's Pi extension: the same hooks/pi/rtk.ts that `rtk init` copies out of
   # the rtk source, taken from the source of the `rtk` package nixpkgs already
   # installs, so the extension and the binary it shells out to never drift.
-  # Subset to the one file, since the plugin's tree is its whole source.
+  # Nothing to update here: a nixpkgs bump moves both.
   rtk = buildPiBoltPlugin {
     pname = "rtk";
     version = pkgs.rtk.version;
+    # Only the one file: a plugin's tree is its whole source.
     src = pkgs.runCommandLocal "rtk-pi-extension-${pkgs.rtk.version}" { } ''
       mkdir -p $out/hooks/pi
       cp ${pkgs.rtk.src}/hooks/pi/rtk.ts $out/hooks/pi/rtk.ts
@@ -31,37 +38,22 @@ let
 
   pi-context-usage = buildPiBoltPlugin {
     pname = "pi-context-usage";
-    version = "2.1.1";
-    src = fetchNpmPackage {
-      pname = "pi-context-usage";
-      version = "2.1.1";
-      hash = "sha512-KGdflXthPrxH9+ymlGnxjKiiyQxFs3Q2y+ZhulLaBO9S8cyogDtfHsgM94k+HFn9lZ4gvha6QXYU5/FO645yvA==";
-    };
+    inherit (pins.pi-context-usage) version;
+    src = npm "pi-context-usage";
     entry = "src/index.ts";
   };
-
-  # rpiv-ask-user-question is a real dependency (config.ts imports it), so it
-  # is pinned and staged as the plugin's own node_modules. It has no
-  # dependencies of its own; @juicesharp/rpiv-i18n is an optional peer the
-  # extension probes for and falls back to English without.
-  rpiv-config = fetchNpmPackage {
-    pname = "@juicesharp/rpiv-config";
-    version = "2.16.0";
-    hash = "sha512-T4nN/hlBYhPABUZubxDUj6nW0i+aRBjagHy3GmqJcEzHVpnLMR32V7EDDAwV7d98nmOkcuSdQi7RZPtMwt6VpA==";
-  };
-
+  # rpiv-ask-user-question really does import @juicesharp/rpiv-config
+  # (config.ts), so it is pinned and staged as the plugin's own node_modules.
+  # rpiv-config has no dependencies of its own; @juicesharp/rpiv-i18n is an
+  # optional peer the extension probes for and does without (English UI).
   rpiv-ask-user-question = buildPiBoltPlugin {
     pname = "rpiv-ask-user-question";
-    version = "2.16.0";
-    src = fetchNpmPackage {
-      pname = "@juicesharp/rpiv-ask-user-question";
-      version = "2.16.0";
-      hash = "sha512-xUXndMiLYYIIvQX9DWL357796Ub7Ji/3d1NTNtZ/kH1tUvGingJvWoBSxS2FaUgAOLPU0QK/zG4tvuBEQ3lQ8w==";
-    };
+    inherit (pins."@juicesharp/rpiv-ask-user-question") version;
+    src = npm "@juicesharp/rpiv-ask-user-question";
     entry = "index.ts";
     nodeModules = pkgs.runCommandLocal "rpiv-ask-user-question-node_modules" { } ''
       mkdir -p $out/@juicesharp
-      cp -r ${rpiv-config}/. $out/@juicesharp/rpiv-config
+      cp -r ${npm "@juicesharp/rpiv-config"}/. $out/@juicesharp/rpiv-config
     '';
   };
 in

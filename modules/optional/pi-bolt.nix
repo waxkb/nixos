@@ -4,17 +4,16 @@
   inputs,
   ...
 }:
-let
-  # The payload and the plugin scope come from the Pi-Bolt overlay. Extend a
-  # copy so the rest of the system keeps the plain nixpkgs; `inputs.nixpkgs`
-  # follows ours, so the result is the same derivation the flake input builds.
-  piPkgs = pkgs.extend inputs.pi-bolt-nix.overlays.default;
-
-  # Compiled in, so they are built-ins Pi-Bolt loads before any runtime copy.
-  plugins = import ../../pkgs/pi-bolt-plugins { pkgs = piPkgs; };
-in
 {
+  # Gives this system's nixpkgs `pi-bolt` and `piBoltPlugins`.
+  nixpkgs.overlays = [ inputs.pi-bolt-nix.overlays.default ];
+
   environment.systemPackages = [
-    (piPkgs.pi-bolt.withPlugins (_: builtins.attrValues plugins))
+    # Compiled in (AOT), so these load as built-ins rather than interpreted
+    # extensions: `pi-bolt doctor` lists them and no ~/.pi copy is needed.
+    # Recipes live in pkgs/pi-bolt-plugins; that is also where update.sh is.
+    (pkgs.pi-bolt.withPlugins (
+      _: builtins.attrValues (import ../../pkgs/pi-bolt-plugins { inherit pkgs; })
+    ))
   ];
 }
