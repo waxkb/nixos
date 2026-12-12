@@ -4,6 +4,7 @@
     ../../modules/hardware/gpu-nvidia.nix
 
     # keep-sorted start
+    ../../modules/optional/rtk.nix
     ../../modules/optional/activate-linux.nix
     ../../modules/optional/android-tools.nix
     ../../modules/optional/astyle.nix
