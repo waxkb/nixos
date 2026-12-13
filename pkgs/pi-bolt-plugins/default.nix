@@ -42,6 +42,15 @@ let
     src = npm "pi-context-view";
     entry = "src/index.ts";
   };
+  # Tokens/s meter in the status line; `/tps` opens its settings menu, which it
+  # persists as a "tokenSpeed" block in ~/.pi/agent/settings.json. Its only
+  # imports are Pi's own packages and node builtins, so no node_modules.
+  pi-token-speed = buildPiBoltPlugin {
+    pname = "pi-token-speed";
+    inherit (pins.pi-token-speed) version;
+    src = npm "pi-token-speed";
+    entry = "src/index.ts";
+  };
   # rpiv-ask-user-question really does import @juicesharp/rpiv-config
   # (config.ts), so it is pinned and staged as the plugin's own node_modules.
   # rpiv-config has no dependencies of its own; @juicesharp/rpiv-i18n is an
@@ -60,6 +69,7 @@ in
 {
   inherit
     pi-context-view
+    pi-token-speed
     rpiv-ask-user-question
     rtk
     ;
