@@ -48,8 +48,8 @@ package. Refresh them with:
 
 ```sh
 ./pkgs/pi-bolt-plugins/update.sh                    # latest, every pin
-./pkgs/pi-bolt-plugins/update.sh pi-context-usage   # one
-./pkgs/pi-bolt-plugins/update.sh pi-context-usage@2.2.0
+./pkgs/pi-bolt-plugins/update.sh pi-context-view   # one
+./pkgs/pi-bolt-plugins/update.sh pi-context-view@0.11.0
 nix build .#pi-bolt                                # and check it compiles
 ```
 

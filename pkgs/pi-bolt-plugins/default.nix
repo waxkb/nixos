@@ -36,10 +36,10 @@ let
     runtimeInputs = [ pkgs.rtk ];
   };
 
-  pi-context-usage = buildPiBoltPlugin {
-    pname = "pi-context-usage";
-    inherit (pins.pi-context-usage) version;
-    src = npm "pi-context-usage";
+  pi-context-view = buildPiBoltPlugin {
+    pname = "pi-context-view";
+    inherit (pins.pi-context-view) version;
+    src = npm "pi-context-view";
     entry = "src/index.ts";
   };
   # rpiv-ask-user-question really does import @juicesharp/rpiv-config
@@ -59,7 +59,7 @@ let
 in
 {
   inherit
-    pi-context-usage
+    pi-context-view
     rpiv-ask-user-question
     rtk
     ;
