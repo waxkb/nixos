@@ -113,23 +113,6 @@
     {
       nixosConfigurations = lib.mapAttrs (_: host: host.config) hosts;
 
-      # The Pi-Bolt payload on its own, so a plugin bump in
-      # pkgs/pi-bolt-plugins can be checked without a system build:
-      # `nix build .#pi-bolt`, or `nix build .#pi-bolt-plugins.<plugin>`.
-      packages = lib.genAttrs (lib.unique (map (host: host.meta.system) (builtins.attrValues hosts))) (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system}.extend inputs.pi-bolt-nix.overlays.default;
-          plugins = import ./pkgs/pi-bolt-plugins { inherit pkgs; };
-          payload = pkgs.pi-bolt.withPlugins (_: builtins.attrValues plugins);
-        in
-        {
-          pi-bolt-plugins = plugins;
-          default = payload;
-          pi-bolt = payload;
-        }
-      );
-
       deploy.nodes = lib.mapAttrs' (
         name: host:
         lib.nameValuePair name {
