@@ -16,7 +16,6 @@ hosts/<name>/
 modules/global/           # non-optional system base
 modules/hardware/         # CPU/GPU/laptop modules
 modules/optional/         # everything that can be added or left out
-pkgs/pi-bolt-plugins/     # Pi extensions compiled into the pi-bolt launcher
 ```
 
 A host is added or removed simply by creating/removing its directory; there is
@@ -36,27 +35,6 @@ first comment lines:
 
 Cohesive feature modules (for example `desktop.nix`, `pipewire.nix`,
 `fonts.nix`) sit alongside per-application modules.
-
-## Pi-Bolt plugins
-
-`modules/optional/pi-bolt.nix` compiles every plugin in `pkgs/pi-bolt-plugins`
-into the launcher, so they load as built-ins instead of interpreted
-`~/.pi/agent` copies (`pi-bolt doctor` lists them).
-
-npm pins live in `pkgs/pi-bolt-plugins/pins.json`, one `version` + `hash` per
-package. Refresh them with:
-
-```sh
-./pkgs/pi-bolt-plugins/update.sh                    # latest, every pin
-./pkgs/pi-bolt-plugins/update.sh pi-context-view   # one
-./pkgs/pi-bolt-plugins/update.sh pi-context-view@0.11.0
-nix build .#pi-bolt                                # and check it compiles
-```
-
-The script reads npm's own `dist.integrity`, which is the SRI hash the fetcher
-wants, so a bump is one request per package and never a fake-hash rebuild. The
-rtk extension is not pinned: it is taken from the source of the `rtk` package
-nixpkgs installs, so a nixpkgs bump moves both.
 
 ## deploy-rs
 
