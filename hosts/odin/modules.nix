@@ -76,6 +76,7 @@
     ../../modules/optional/starship.nix
     ../../modules/optional/stdenv-cc.nix
     ../../modules/optional/stow.nix
+    ../../modules/optional/stress-ng.nix
     ../../modules/optional/stylua.nix
     ../../modules/optional/surge-downloader.nix
     ../../modules/optional/tailscale.nix
