@@ -48,7 +48,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    pi-bolt-nix = {
+    pi-bolt = {
       url = "github:Shrub24/Pi-Bolt.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };

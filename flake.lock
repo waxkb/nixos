@@ -411,30 +411,13 @@
       }
     },
     "pi-bolt": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797117777,
-        "narHash": "sha256-sD1qt8Bd0rg7eg33j45KBBpEWfDUH3SerCae075fTpA=",
-        "owner": "opensec-git",
-        "repo": "Pi-Bolt",
-        "rev": "836911bcdeb8c22069b8ef4ad599363c189ed965",
-        "type": "github"
-      },
-      "original": {
-        "owner": "opensec-git",
-        "ref": "bolt-v1.4.9",
-        "repo": "Pi-Bolt",
-        "type": "github"
-      }
-    },
-    "pi-bolt-nix": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ],
-        "pi-bolt": "pi-bolt",
+        "pi-bolt": "pi-bolt_2",
         "pi-bolt-source": [
-          "pi-bolt-nix",
+          "pi-bolt",
           "pi-bolt"
         ]
       },
@@ -452,6 +435,23 @@
         "type": "github"
       }
     },
+    "pi-bolt_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797117777,
+        "narHash": "sha256-sD1qt8Bd0rg7eg33j45KBBpEWfDUH3SerCae075fTpA=",
+        "owner": "opensec-git",
+        "repo": "Pi-Bolt",
+        "rev": "836911bcdeb8c22069b8ef4ad599363c189ed965",
+        "type": "github"
+      },
+      "original": {
+        "owner": "opensec-git",
+        "ref": "bolt-v1.4.9",
+        "repo": "Pi-Bolt",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "betelgeuse": "betelgeuse",
@@ -463,7 +463,7 @@
         "nixpkgs": "nixpkgs",
         "noctalia": "noctalia",
         "pi": "pi",
-        "pi-bolt-nix": "pi-bolt-nix",
+        "pi-bolt": "pi-bolt",
         "skwd-wall": "skwd-wall",
         "spotatui": "spotatui",
         "umbriel": "umbriel",

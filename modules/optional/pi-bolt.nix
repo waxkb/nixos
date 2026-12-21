@@ -6,7 +6,7 @@
 }:
 {
   # Gives this system's nixpkgs `pi-bolt` and `piBoltPlugins`.
-  nixpkgs.overlays = [ inputs.pi-bolt-nix.overlays.default ];
+  nixpkgs.overlays = [ inputs.pi-bolt.overlays.default ];
 
   environment.systemPackages = [
     # Plain launcher, no plugins compiled in: extensions are installed
