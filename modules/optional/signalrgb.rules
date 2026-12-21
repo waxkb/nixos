@@ -1,0 +1,123 @@
+# SignalRGB Linux Hardware Access Rules
+# Rule file version: 5
+# These rules grant access to HID, I2C, serial and RAPL devices for RGB lighting
+# control and CPU power monitoring.
+#
+# Installation:
+#   sudo ./install-signalrgb-driver.sh
+#
+# Manual installation:
+#   sudo cp 72-signalrgb.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+#   Log out and log back in
+
+# ============================================================
+# HID Device Access (RGB peripherals: mice, keyboards, etc.)
+# ============================================================
+# TAG+="uaccess" grants access at login via systemd-logind (session-based)
+# GROUP="plugdev" grants access via group membership (reliable for hotplug)
+#
+# The 72- prefix is load-bearing. systemd applies the uaccess ACL from
+# 73-seat-late.rules, so a tag set by a file sorting after that one is never
+# seen and the tag silently does nothing. Staying below 73 keeps uaccess live,
+# which is what lets a fresh install work without logging out first. 72 is also
+# late enough that our GROUP assignments still win against the distro defaults
+# in the 50- range. Do not renumber this file above 72.
+KERNEL=="hidraw*", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# ============================================================
+# I2C/SMBus Access (RGB RAM, motherboard RGB headers)
+# ============================================================
+KERNEL=="i2c-[0-9]*", TAG+="uaccess", GROUP="i2c", MODE="0660"
+
+# ============================================================
+# Vendor-Specific USB Device Access
+# ============================================================
+
+# Razer devices (VID: 1532)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1532", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# Corsair devices (VID: 1b1c)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1b1c", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# Logitech devices (VID: 046d)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="046d", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# SteelSeries devices (VID: 1038)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1038", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# NZXT devices (VID: 1e71)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1e71", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# Cooler Master devices (VID: 2516)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="2516", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# ASUS/ROG devices (VID: 0b05)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0b05", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# MSI devices (VID: 1462)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1462", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# HyperX devices (VID: 0951)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0951", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# Thermaltake devices (VID: 264a)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="264a", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# G.Skill RGB RAM (VID: 0951) - Uses HyperX VID
+# Corsair RAM via I2C - covered by i2c rules above
+
+# Gigabyte RGB Fusion devices (VID: 048d)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="048d", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# ASRock RGB devices (VID: 26ce)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="26ce", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# Lian Li devices (VID: 0cf2)
+# Uni Fan SL/AL controllers talk over raw USB control transfers rather than
+# hidraw, so the KERNEL=="hidraw*" rule above does not cover them. Without
+# this the /dev/bus/usb node stays root:root and libusb cannot open it.
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0cf2", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# Lian Li HydroShift II AIO
+# Enumerates under generic chip VIDs, so these are scoped by PID rather than
+# granting the whole vendor. Both are vendor-class interfaces with no hidraw.
+# 1cbe:a068 - LCD panel control (WinUSB)
+# 0416:8051 - LED/pump/motor MCU
+# 0416:8052 - LED MCU in IAP bootloader (firmware updates)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1cbe", ATTRS{idProduct}=="a068", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0416", ATTRS{idProduct}=="8051", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0416", ATTRS{idProduct}=="8052", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# Lian Li Universal Screen 8.8 (raw USB, vendor-class, no hidraw)
+# 1cbe:a088 - LCD panel; 0416:8050 - LED MCU
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1cbe", ATTRS{idProduct}=="a088", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0416", ATTRS{idProduct}=="8050", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# Alienware devices (VID: 187c)
+# Gen3 monitor controller, also raw USB control transfers.
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="187c", TAG+="uaccess", GROUP="plugdev", MODE="0660"
+
+# ============================================================
+# USB Serial Device Access (WhirlwindFX Strip, serial-attached controllers)
+# ============================================================
+# The group owning tty nodes is distro-specific - uucp on Arch, dialout on
+# Debian/Ubuntu - and is assigned by the distro's own default rules. Reassigning
+# GROUP here would fight that convention, so access comes from group membership:
+# setup-linux-system.sh joins whichever serial group already exists.
+#
+SUBSYSTEM=="tty", SUBSYSTEMS=="usb", TAG+="uaccess"
+
+# ============================================================
+# RAPL energy counters (for CPU Package Power sensor)
+# ============================================================
+# /sys/class/powercap/intel-rapl:*/energy_uj defaults to 0400 root-only
+# since CVE-2020-8694 (platypus side-channel mitigation). Relax to
+# world-readable so monitoring can sample it. AMD Zen2+ also publishes
+# package energy under intel-rapl paths, so this covers both vendors.
+#
+# Match both add and change actions so the chmod fires when the rule
+# is installed and udevadm trigger runs (default action=change), not
+# only on the original boot-time add event.
+ACTION=="add|change", SUBSYSTEM=="powercap", RUN+="/bin/chmod a+r %S%p/energy_uj"

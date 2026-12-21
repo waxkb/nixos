@@ -68,7 +68,6 @@
     ../../modules/optional/podman.nix
     ../../modules/optional/power.nix
     ../../modules/optional/python.nix
-    ../../modules/optional/rgb.nix
     ../../modules/optional/ripgrep.nix
     ../../modules/optional/rtk.nix
     ../../modules/optional/shfmt.nix
