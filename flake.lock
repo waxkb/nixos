@@ -422,15 +422,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1797264135,
-        "narHash": "sha256-E2QPLJWpzTTOsB/eAteczHhBgkL68deULeddVT4uRio=",
-        "owner": "Shrub24",
+        "lastModified": 1797892285,
+        "narHash": "sha256-mRQpT3G5cVHaHQcDZgY0TuUFqavQovegOdfdgchYbEs=",
+        "owner": "waxkb",
         "repo": "Pi-Bolt.nix",
-        "rev": "2b1493299b69d7e11027e171fc392aee1e1913ca",
+        "rev": "2e7e32ae2ba35ca29d279d93055d996133675144",
         "type": "github"
       },
       "original": {
-        "owner": "Shrub24",
+        "owner": "waxkb",
         "repo": "Pi-Bolt.nix",
         "type": "github"
       }
@@ -438,16 +438,16 @@
     "pi-bolt_2": {
       "flake": false,
       "locked": {
-        "lastModified": 1797117777,
-        "narHash": "sha256-sD1qt8Bd0rg7eg33j45KBBpEWfDUH3SerCae075fTpA=",
+        "lastModified": 1797718123,
+        "narHash": "sha256-d0jMnqrkrwLww/K9V7rZdxIEiwI6bInRC7bN8qge+48=",
         "owner": "opensec-git",
         "repo": "Pi-Bolt",
-        "rev": "836911bcdeb8c22069b8ef4ad599363c189ed965",
+        "rev": "93c7927623c1128f92045d83a91fb5c359e10452",
         "type": "github"
       },
       "original": {
         "owner": "opensec-git",
-        "ref": "bolt-v1.4.9",
+        "ref": "pi-bolt-v1.6.0",
         "repo": "Pi-Bolt",
         "type": "github"
       }
