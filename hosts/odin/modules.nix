@@ -62,6 +62,7 @@
     ../../modules/optional/opencode.nix
     ../../modules/optional/openrgb.nix
     ../../modules/optional/pi-bolt.nix
+    ../../modules/optional/pixtuoid.nix
     # ../../modules/optional/pi.nix
     # ../../modules/optional/pinentry-curses.nix
     ../../modules/optional/pkg-config.nix

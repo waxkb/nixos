@@ -439,6 +439,26 @@
         "type": "github"
       }
     },
+    "pixtuoid": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797929414,
+        "narHash": "sha256-oNLyTSq2lALDYFcEuk9SxDHlZyyaiI6u/juPDrQdC6A=",
+        "owner": "waxkb",
+        "repo": "pixtuoid",
+        "rev": "3e0c7f880499f2512475d29b325a7ca994b8c81c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "waxkb",
+        "repo": "pixtuoid",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "betelgeuse": "betelgeuse",
@@ -451,6 +471,7 @@
         "noctalia": "noctalia",
         "pi": "pi",
         "pi-bolt": "pi-bolt",
+        "pixtuoid": "pixtuoid",
         "skwd-wall": "skwd-wall",
         "spotatui": "spotatui",
         "umbriel": "umbriel",

@@ -53,6 +53,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    pixtuoid = {
+      url = "github:waxkb/pixtuoid";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     skwd-wall = {
       url = "github:liixini/skwd-wall/nix";
       inputs.nixpkgs.follows = "nixpkgs";
