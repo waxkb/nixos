@@ -54,7 +54,7 @@
     };
 
     pixtuoid = {
-      url = "github:waxkb/pixtuoid";
+      url = "github:waxkb/pixtuoid/combined";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
