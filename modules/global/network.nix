@@ -8,13 +8,16 @@
 {
   networking.networkmanager.enable = true;
 
+  # No boot delay waiting for a link that niri/greetd never needs.
+  systemd.services.NetworkManager-wait-online.enable = false;
+
   services.openssh = {
     enable = true;
     openFirewall = true;
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
-      PermitRootLogin = "yes";
+      PermitRootLogin = "prohibit-password";
       AllowUsers = [
         "max"
         "root"
