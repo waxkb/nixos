@@ -18,13 +18,13 @@
     "i2c-i801"
   ];
   users.users.max.extraGroups = [ "i2c" ];
-  systemd.services.openrgb-off = {
-    description = "Turn off RGB via OpenRGB at boot";
-    after = [ "openrgb.service" ];
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.openrgb}/bin/openrgb --mode off";
-    };
-  };
+  # systemd.services.openrgb-off = {
+  #   description = "Turn off RGB via OpenRGB at boot";
+  #   after = [ "openrgb.service" ];
+  #   wantedBy = [ "multi-user.target" ];
+  #   serviceConfig = {
+  #     Type = "oneshot";
+  #     ExecStart = "${pkgs.openrgb}/bin/openrgb --mode off";
+  #   };
+  # };
 }
