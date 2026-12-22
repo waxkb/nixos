@@ -81,6 +81,21 @@
         "type": "github"
       }
     },
+    "crane": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "deploy-rs": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -441,20 +456,22 @@
     },
     "pixtuoid": {
       "inputs": {
+        "crane": "crane",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1797929414,
-        "narHash": "sha256-oNLyTSq2lALDYFcEuk9SxDHlZyyaiI6u/juPDrQdC6A=",
+        "lastModified": 1797978310,
+        "narHash": "sha256-raso0AVV0W6KAhDxlmE2lpr7DuLG1//qIUESAyZ50ik=",
         "owner": "waxkb",
         "repo": "pixtuoid",
-        "rev": "3e0c7f880499f2512475d29b325a7ca994b8c81c",
+        "rev": "919ef2110548b48c68d62d30992e17c04352d187",
         "type": "github"
       },
       "original": {
         "owner": "waxkb",
+        "ref": "combined",
         "repo": "pixtuoid",
         "type": "github"
       }
