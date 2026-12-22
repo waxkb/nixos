@@ -37,19 +37,14 @@
   users.users.max.hashedPassword = "$6$12VWhcncOMU9joPG$xO/MtJ8fJrmHYMtEXmHvLd3.RDD01xeaT9IQ6FmRuGWzI7qTPMrQino4EgG4bvOdx98bvfAoqKXKFB7gRvb8z.";
   users.users.root.hashedPassword = "$6$nG562ssYKjsyFcWK$eTYhM/NCgC/an0cthejNaiAe95aPoIZmENXusaGfIRStGnNBkjAxZI0.R2HUXs1jC6DWazLtFYkIYpMV19Jhw0";
 
-  # Chromebook-only Umbriel config. The shared config.toml includes these
-  # files optionally, so no other host needs (or sees) them. Umbriel watches
-  # the missing includes and reloads when this link appears at activation.
-  system.activationScripts.umbrielChromebookConfig = lib.stringAfter [ "users" ] ''
-    install -d -o max -g users -m 755 /home/max/.config
-    ln -sfnT /home/max/dotfiles/umbriel-chromebook /home/max/.config/umbriel-chromebook
-  '';
-
-  # Chromebook-only Niri config. The shared config.kdl includes these files
-  # optionally, so no other host needs (or sees) them. Niri watches the
-  # optional includes and reloads when this link appears at activation.
-  system.activationScripts.niriChromebookConfig = lib.stringAfter [ "users" ] ''
-    install -d -o max -g users -m 755 /home/max/.config
-    ln -sfnT /home/max/dotfiles/niri-chromebook /home/max/.config/niri-chromebook
-  '';
+  # Chromebook-only Umbriel and Niri configs. The shared config.toml and
+  # config.kdl include these files optionally, so no other host needs (or
+  # sees) them; both apps watch the optional includes and reload when the
+  # links appear. tmpfiles creates them idempotently on every boot instead
+  # of a bespoke activation script.
+  systemd.tmpfiles.rules = [
+    "d /home/max/.config 0755 max users - -"
+    "L+ /home/max/.config/umbriel-chromebook - - - - /home/max/dotfiles/umbriel-chromebook"
+    "L+ /home/max/.config/niri-chromebook - - - - /home/max/dotfiles/niri-chromebook"
+  ];
 }

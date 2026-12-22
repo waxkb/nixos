@@ -83,9 +83,8 @@ are moved around by the sorter (the flake `inputs` block uses
 ## Common commands
 
 ```sh
-sudo nixos-rebuild switch --flake .#nixos
-sudo nixos-rebuild switch --flake .#server
-nh os switch .#nixos
-deploy .#server
+sudo nixos-rebuild switch --flake .#<host>   # e.g. odin, hoenir
+nh os switch .#<host>
+deploy .#odin                               # only hosts with deploy.enable
 nix flake check
 ```
