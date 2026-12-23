@@ -92,6 +92,7 @@
     ../../modules/optional/wev.nix
     ../../modules/optional/wget.nix
     ../../modules/optional/wl-clipboard.nix
+    ../../modules/optional/worktrunk.nix
     ../../modules/optional/xwayland-satellite.nix
     ../../modules/optional/yazi.nix
     # ../../modules/optional/yt-dlp.nix
