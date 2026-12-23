@@ -33,6 +33,7 @@
     ../../modules/optional/glide.nix
     # ../../modules/optional/google-chrome.nix
     ../../modules/optional/greetd.nix
+    ../../modules/optional/herdr.nix
     ../../modules/optional/hf.nix
     ../../modules/optional/hyperfine.nix
     ../../modules/optional/hyprlock.nix
