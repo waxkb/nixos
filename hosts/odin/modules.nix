@@ -71,6 +71,7 @@
     ../../modules/optional/playerctl.nix
     ../../modules/optional/podman.nix
     ../../modules/optional/power.nix
+    ../../modules/optional/powershell.nix
     ../../modules/optional/python.nix
     ../../modules/optional/ripgrep.nix
     ../../modules/optional/rtk.nix
