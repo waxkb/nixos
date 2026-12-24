@@ -5,7 +5,7 @@
 }:
 {
   programs.zsh.enable = true;
-
+  programs.zsh.enableCompletion = true;
   programs.zsh.enableGlobalCompInit = true;
 
   users.users.max.shell = pkgs.zsh;
