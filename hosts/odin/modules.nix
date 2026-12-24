@@ -35,6 +35,7 @@
     ../../modules/optional/greetd.nix
     ../../modules/optional/herdr.nix
     ../../modules/optional/hf.nix
+    ../../modules/optional/hunk.nix
     ../../modules/optional/hyperfine.nix
     ../../modules/optional/hyprlock.nix
     ../../modules/optional/hyprpicker.nix
