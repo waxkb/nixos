@@ -40,7 +40,6 @@
     ../../modules/optional/hyprlock.nix
     ../../modules/optional/hyprpicker.nix
     ../../modules/optional/infisical.nix
-    ../../modules/optional/iris.nix
     ../../modules/optional/iwd.nix
     ../../modules/optional/java.nix
     ../../modules/optional/jdt-language-server.nix
