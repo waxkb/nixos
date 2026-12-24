@@ -99,6 +99,7 @@
     # ../../modules/optional/yt-dlp.nix
     ../../modules/optional/yubikey.nix
     ../../modules/optional/zathura.nix
+    ../../modules/optional/zoxide.nix
     ../../modules/optional/zsh.nix
     # keep-sorted end
   ];
