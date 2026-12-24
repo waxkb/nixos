@@ -3,5 +3,5 @@
   ...
 }:
 {
-  environment.systemPackages = [ pkgs.zoxide ];
+  programs.zoxide.enable = true;
 }
