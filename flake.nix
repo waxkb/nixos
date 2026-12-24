@@ -54,7 +54,7 @@
     };
 
     pi-bolt = {
-      url = "github:waxkb/Pi-Bolt.nix";
+      url = "github:Shrub24/Pi-Bolt.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -65,11 +65,6 @@
 
     skwd-wall = {
       url = "github:liixini/skwd-wall/nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    spotatui = {
-      url = "github:LargeModGames/spotatui";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
