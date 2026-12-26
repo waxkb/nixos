@@ -23,18 +23,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    herdr = {
-      url = "github:herdrdev/herdr";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    hjem = {
-      url = "github:feel-co/hjem";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    iris.url = "github:versenilvis/iris/main";
-
     ncro = {
       url = "github:manic-systems/ncro";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -65,10 +53,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    skwd-wall = {
-      url = "github:liixini/skwd-wall/nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    rex-rune.url = "github:shuv1337/rex-rune";
+
+    rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
 
     umbriel = {
       url = "github:noctalia-dev/umbriel/cachix";

@@ -22,7 +22,6 @@
     ../../modules/optional/fzf.nix
     ../../modules/optional/gcc.nix
     ../../modules/optional/git.nix
-    ../../modules/optional/gita.nix
     ../../modules/optional/infisical.nix
     ../../modules/optional/iwd.nix
     ../../modules/optional/java.nix

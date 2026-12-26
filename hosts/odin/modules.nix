@@ -29,11 +29,9 @@
     ../../modules/optional/gcc.nix
     ../../modules/optional/git-filter-repo.nix
     ../../modules/optional/git.nix
-    ../../modules/optional/gita.nix
     ../../modules/optional/glide.nix
     # ../../modules/optional/google-chrome.nix
     ../../modules/optional/greetd.nix
-    ../../modules/optional/herdr.nix
     ../../modules/optional/hf.nix
     ../../modules/optional/hunk.nix
     ../../modules/optional/hyperfine.nix
@@ -73,6 +71,7 @@
     ../../modules/optional/power.nix
     ../../modules/optional/powershell.nix
     ../../modules/optional/python.nix
+    ../../modules/optional/rex.nix
     ../../modules/optional/ripgrep.nix
     ../../modules/optional/rtk.nix
     ../../modules/optional/shfmt.nix
