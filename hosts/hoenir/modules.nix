@@ -5,7 +5,6 @@
     ../../modules/hardware/laptop.nix
 
     # keep-sorted start
-    ../../modules/optional/bat.nix
     ../../modules/optional/bibata-cursors.nix
     ../../modules/optional/blink-cmp.nix
     ../../modules/optional/broot.nix

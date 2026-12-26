@@ -7,7 +7,6 @@
     ../../modules/optional/activate-linux.nix
     # ../../modules/optional/android-tools.nix
     ../../modules/optional/astyle.nix
-    ../../modules/optional/bat.nix
     # ../../modules/optional/betelgeuse.nix
     ../../modules/optional/bibata-cursors.nix
     ../../modules/optional/blink-cmp.nix

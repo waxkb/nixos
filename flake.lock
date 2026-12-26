@@ -207,47 +207,6 @@
         "type": "github"
       }
     },
-    "herdr": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1796504769,
-        "narHash": "sha256-dr4HB98TW5aa687eXU54VY8L8DhXFQRMNlbAT5WOoP0=",
-        "owner": "herdrdev",
-        "repo": "herdr",
-        "rev": "fc0f99a5c54e40e60270c4f91c20ebaef03bb924",
-        "type": "github"
-      },
-      "original": {
-        "owner": "herdrdev",
-        "repo": "herdr",
-        "type": "github"
-      }
-    },
-    "hjem": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795415752,
-        "narHash": "sha256-m0Dmp18AtrsD+X4HXRQ/jfEU7jg89P+7kjUf+Raz0t0=",
-        "owner": "feel-co",
-        "repo": "hjem",
-        "rev": "414dbed9d65167f7a062d6292fe24eaf3f359ac7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "feel-co",
-        "repo": "hjem",
-        "type": "github"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -563,8 +522,6 @@
         "betelgeuse": "betelgeuse",
         "deploy-rs": "deploy-rs",
         "glide": "glide",
-        "herdr": "herdr",
-        "hjem": "hjem",
         "ncro": "ncro",
         "nixos-core": "nixos-core",
         "nixpkgs": "nixpkgs",
@@ -574,51 +531,8 @@
         "pixtuoid": "pixtuoid",
         "rex": "rex",
         "rex-rune": "rex-rune",
-        "skwd-wall": "skwd-wall",
         "umbriel": "umbriel",
         "yami": "yami"
-      }
-    },
-    "rust-overlay": {
-      "inputs": {
-        "nixpkgs": [
-          "herdr",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1783577481,
-        "narHash": "sha256-EWMxOWrJ031f8f/lrcEmhTRs4npw1/5N3Hcjin846c8=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "4cdea398dc491b082dccdce0fad1ed0b75fa3394",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "skwd-wall": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1792102657,
-        "narHash": "sha256-iXWuCKOidcaAEg6sbnJRGrNfEPjNkcDYmoiW+YJZ74g=",
-        "owner": "liixini",
-        "repo": "skwd-wall",
-        "rev": "3f80b1922aa6674065970dc6b78fc948960e84d5",
-        "type": "github"
-      },
-      "original": {
-        "owner": "liixini",
-        "ref": "nix",
-        "repo": "skwd-wall",
-        "type": "github"
       }
     },
     "systems": {

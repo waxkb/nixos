@@ -7,6 +7,8 @@
   environment.systemPackages = with pkgs; [
     fzf
     zsh-fzf-tab
+    # previewer for FZF_CTRL_T_OPTS below
+    bat
   ];
 
   programs.zsh.interactiveShellInit = ''
