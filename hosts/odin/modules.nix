@@ -41,6 +41,7 @@
     ../../modules/optional/java.nix
     ../../modules/optional/jdt-language-server.nix
     ../../modules/optional/jq.nix
+    ../../modules/optional/kanata.nix
     # ../../modules/optional/kdeconnect.nix
     ../../modules/optional/keep-sorted.nix
     ../../modules/optional/latest-kernel.nix
