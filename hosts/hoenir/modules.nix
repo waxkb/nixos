@@ -34,6 +34,7 @@
     ../../modules/optional/neovim.nix
     ../../modules/optional/nh.nix
     ../../modules/optional/nixfmt.nix
+    ../../modules/optional/noctalia.nix
     ../../modules/optional/opencode.nix
     ../../modules/optional/pi-bolt.nix
     ../../modules/optional/pkg-config.nix
@@ -46,6 +47,7 @@
     ../../modules/optional/stdenv-cc.nix
     ../../modules/optional/stow.nix
     ../../modules/optional/tailscale.nix
+    ../../modules/optional/tofi.nix
     ../../modules/optional/tree-sitter.nix
     ../../modules/optional/umbriel.nix
     ../../modules/optional/unzip.nix
