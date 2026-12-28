@@ -21,6 +21,7 @@
     ../../modules/optional/fzf.nix
     ../../modules/optional/gcc.nix
     ../../modules/optional/git.nix
+    ../../modules/optional/greetd.nix
     ../../modules/optional/hunk.nix
     ../../modules/optional/infisical.nix
     ../../modules/optional/iwd.nix
@@ -55,7 +56,6 @@
     ../../modules/optional/wget.nix
     ../../modules/optional/wl-clipboard.nix
     ../../modules/optional/worktrunk.nix
-    ../../modules/optional/yami.nix
     ../../modules/optional/yazi.nix
     ../../modules/optional/zoxide.nix
     ../../modules/optional/zsh.nix
