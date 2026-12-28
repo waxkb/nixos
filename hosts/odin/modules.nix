@@ -73,7 +73,6 @@
     ../../modules/optional/python.nix
     ../../modules/optional/rex.nix
     ../../modules/optional/ripgrep.nix
-    ../../modules/optional/rtk.nix
     ../../modules/optional/shfmt.nix
     ../../modules/optional/sound.nix
     # ../../modules/optional/spotatui.nix
