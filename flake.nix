@@ -57,6 +57,11 @@
 
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
 
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     umbriel = {
       url = "github:noctalia-dev/umbriel/cachix";
       inputs.nixpkgs.follows = "nixpkgs";
