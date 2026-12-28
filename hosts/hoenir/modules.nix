@@ -27,12 +27,12 @@
     ../../modules/optional/java.nix
     ../../modules/optional/jdt-language-server.nix
     ../../modules/optional/jq.nix
+    ../../modules/optional/kanata.nix
     ../../modules/optional/keep-sorted.nix
     ../../modules/optional/lz4.nix
     ../../modules/optional/microfetch.nix
     ../../modules/optional/neovim.nix
     ../../modules/optional/nh.nix
-    ../../modules/optional/niri.nix
     ../../modules/optional/nixfmt.nix
     ../../modules/optional/opencode.nix
     ../../modules/optional/pi-bolt.nix
@@ -49,6 +49,7 @@
     ../../modules/optional/tree-sitter.nix
     ../../modules/optional/umbriel.nix
     ../../modules/optional/unzip.nix
+    ../../modules/optional/wev.nix
     ../../modules/optional/wget.nix
     ../../modules/optional/wl-clipboard.nix
     ../../modules/optional/worktrunk.nix
