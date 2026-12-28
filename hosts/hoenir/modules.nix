@@ -31,6 +31,7 @@
     ../../modules/optional/kanata.nix
     ../../modules/optional/keep-sorted.nix
     ../../modules/optional/lz4.nix
+    ../../modules/optional/matugen.nix
     ../../modules/optional/microfetch.nix
     ../../modules/optional/neovim.nix
     ../../modules/optional/nh.nix
