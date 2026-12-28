@@ -14,7 +14,7 @@
       # nerd-fonts.jetbrains-mono
       # nerd-fonts.iosevka
       maple-mono.NF-unhinted
-      # commit-mono
+      nerd-fonts.commit-mono
       inter
       noto-fonts
       material-symbols
@@ -35,7 +35,8 @@
       defaultFonts = {
         serif = [ "Noto Serif" ];
         sansSerif = [ "Inter" ];
-        monospace = [ "Maple Mono NF" ];
+        # monospace = [ "Maple Mono NF" ];
+        monospace = [ "Commit Mono Nerd Font Mono" ];
       };
     };
     fontDir.enable = true;
