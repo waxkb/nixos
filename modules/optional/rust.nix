@@ -5,6 +5,15 @@
   ...
 }:
 {
-  nixpkgs.overlays = [ inputs.rust-overlay.overlays.default ];
-  environment.systemPackages = [ pkgs.rust-bin.beta.latest.default ];
+  nixpkgs.overlays = [ inputs.fenix.overlays.default ];
+  environment.systemPackages = [
+    (pkgs.fenix.complete.withComponents [
+      "cargo"
+      "clippy"
+      "rust-src"
+      "rustc"
+      "rustfmt"
+    ])
+    pkgs.rust-analyzer-nightly
+  ];
 }

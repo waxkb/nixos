@@ -18,6 +18,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    fenix = {
+      url = "github:nix-community/fenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     glide = {
       url = "github:glide-browser/glide.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -56,11 +61,6 @@
     rex-rune.url = "github:shuv1337/rex-rune";
 
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
-
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     umbriel = {
       url = "github:noctalia-dev/umbriel/cachix";
@@ -114,6 +114,8 @@
     in
     {
       nixosConfigurations = lib.mapAttrs (_: host: host.config) hosts;
+
+      packages.x86_64-linux.default = inputs.fenix.packages.x86_64-linux.minimal.toolchain;
 
       deploy.nodes = lib.mapAttrs' (
         name: host:
