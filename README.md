@@ -14,7 +14,7 @@ hosts/<name>/
   modules.nix             # selected hardware + optional modules
   meta.nix                # architecture and deploy-rs settings
 modules/global/           # non-optional system base
-modules/hardware/         # CPU/GPU/laptop modules
+modules/hardware/         # CPU/GPU/laptop/macbook modules
 modules/optional/         # everything that can be added or left out
 ```
 
