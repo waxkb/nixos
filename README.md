@@ -79,14 +79,26 @@ ISO store), and the real host config is pushed from the workstation:
 
 3. Reboot the target. It boots the bootstrap system: SSH with your existing
    root keys from `modules/global/users.nix`, no desktop, no heavy packages.
+   On first boot (10s after boot) the `tailscale-join` timer runs
+   `tailscale up --hostname=<hostname from facts.json>`, printing an
+   interactive login URL on the target's console (also visible with
+   `journalctl -u tailscale-join`). Approve it on your phone/laptop; the unit
+   retries automatically until approval succeeds, then prints the Tailscale
+   IP and the `new-host` command to run next.
 
 4. From your workstation in this repo, pull the facts into a new host:
 
    ```sh
-   nix run .#new-host -- root@<target-ip>
+   nix run .#new-host -- root@<hostname-or-tailscale-ip>
    ```
 
-   This reads `/etc/nixos-installer/facts.json`, writes
+   Pass either the Tailscale hostname (resolved from the workstation's
+   `tailscale status --json`, so the `tailscale` CLI must be installed on the
+   workstation) or the literal `100.x.y.z` IP printed on the target's console.
+   A LAN IP still works if the workstation is on that LAN. When a hostname
+   resolves, `new-host` uses the Tailscale IP both for SSH and for
+   `deploy.hostname` in `meta.nix`, so later deploys work from anywhere.
+   It reads `/etc/nixos-installer/facts.json`, writes
    `hosts/<hostname>/{default,configuration,disks,hardware,modules,meta}.nix`,
    and commits them so the flake can see them.
 
@@ -100,8 +112,8 @@ ISO store), and the real host config is pushed from the workstation:
    copies the closure to the target; the target only activates it. Later
    updates are just `deploy .#<hostname>`.
 
-`meta.nix` defaults `deploy.hostname` to the IP used for `new-host`; change it
-to a stable address (e.g. Tailscale) when convenient. Hosts with
+`meta.nix` sets `deploy.hostname` to the target used by `new-host` — normally
+the stable Tailscale IP, or a LAN IP if you used one. Hosts with
 `deploy.enable = false` are still usable via `nixos-rebuild --flake`; only
 hosts with `deploy.enable = true` become `deploy.nodes.<name>`.
 
@@ -122,12 +134,14 @@ target); NixOS's default mutable users leaves them alone on activation. Use
   system = "x86_64-linux";
   deploy = {
     enable = true;
-    hostname = "10.0.0.43";
+    hostname = "100.x.y.z";
     sshUser = "root";
   };
 }
 ```
 
+`new-host` writes the resolved Tailscale IP here so `deploy` reaches the host
+over the tailnet from anywhere; a LAN IP works when you are on that LAN.
 `deploy.nodes` also passes `-o StrictHostKeyChecking=accept-new` so the first
 deploy to a freshly bootstrapped host accepts its new SSH host key.
 
@@ -147,7 +161,7 @@ nix flake check           # includes deployChecks and keep-sorted --mode=lint
 
 ```sh
 ./build.sh                                   # build installer ISO
-nix run .#new-host -- root@<ip>              # scaffold a bootstrapped host
+nix run .#new-host -- root@<hostname-or-ip>  # scaffold a bootstrapped host
 deploy .#<host>                              # deploy hosts with deploy.enable
 sudo nixos-rebuild switch --flake .#<host>   # local/legacy rebuild
 nh os switch .#<host>

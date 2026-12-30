@@ -15,8 +15,10 @@
 #      (nothing is compiled on the target), sets passwords, and copies Wi-Fi
 #      profiles + dotfiles onto the target.
 #
-# After rebooting into the bootstrap system, run from a workstation:
-#   nix run .#new-host -- root@<target-ip>
+# After rebooting into the bootstrap system, it joins the tailnet on first
+# boot (approve the login URL printed on its console), then run from a
+# workstation:
+#   nix run .#new-host -- root@<hostname-or-tailscale-ip>
 #   deploy .#<hostname>
 
 set -euo pipefail
@@ -480,6 +482,9 @@ umount -R /mnt || warn "could not unmount everything under /mnt; unmount manuall
 
 printf '\n'
 info "DONE. Installed bootstrap for '$HOSTNAME' ($FORM) onto $DISK."
-info "Reboot, remove the ISO, then on your workstation run:"
-info "  nix run .#new-host -- root@<target-ip>"
+info "Reboot, remove the ISO, and wait for the bootstrap to join the tailnet on"
+info "first boot; approve the login URL printed on its console (or check with"
+info "journalctl -u tailscale-join). It prints its Tailscale IP once joined."
+info "Then on your workstation run:"
+info "  nix run .#new-host -- root@<hostname-or-tailscale-ip>"
 info "  deploy .#${HOSTNAME}"

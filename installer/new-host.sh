@@ -1,28 +1,67 @@
 # Scaffolds hosts/<name>/ in this repo from the machine facts recorded by the
 # installer ISO on a freshly bootstrapped host.
 #
-#   nix run .#new-host -- root@<target-ip>
+#   nix run .#new-host -- root@<hostname-or-tailscale-ip>
 
 set -euo pipefail
 
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 info() { printf '==> %s\n' "$*"; }
 
-[ "$#" -eq 1 ] || die "usage: nix run .#new-host -- [root@]<target-ip>"
+[ "$#" -eq 1 ] || die "usage: nix run .#new-host -- [root@]<hostname-or-tailscale-ip>"
+
+is_ip() {
+  case "$1" in
+    *:*) return 0 ;; # IPv6 literal
+  esac
+  [[ "$1" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]
+}
+
+# Resolve a tailnet hostname (short name or DNSName) from the workstation's
+# tailscale status; returns nothing when tailscale/jq are missing or the peer
+# is unknown, so callers can fall back to the literal argument.
+resolve_tailnet_host() {
+  local query="$1" status_json match
+  command -v tailscale >/dev/null 2>&1 || return 1
+  command -v jq >/dev/null 2>&1 || return 1
+  status_json="$(tailscale status --json 2>/dev/null)" || return 1
+  [ -n "$status_json" ] || return 1
+  match="$(printf '%s' "$status_json" | jq -r --arg q "$query" '
+    ($q | ascii_downcase | sub("\\.$"; "")) as $name
+    | ($name | split(".")[0]) as $short
+    | [ (.Peer // {} | to_entries[] | .value)
+      | select(
+          ((.HostName // "") | ascii_downcase) == $name
+          or ((.DNSName // "") | ascii_downcase | sub("\\.$"; "")) == $name
+          or ((.DNSName // "") | ascii_downcase | sub("\\.$"; "") | split(".")[0]) == $short
+        )
+      ]
+    | .[0].TailscaleIPs[0] // empty
+  ' 2>/dev/null)" || return 1
+  [ -n "$match" ] || return 1
+  printf '%s' "$match"
+}
 
 target="$1"
 case "$target" in
   *@*)
-    ssh_target="$target"
+    ssh_user="${target%@*}"
     ssh_host="${target#*@}"
     ;;
   *)
-    ssh_target="root@$target"
+    ssh_user="root"
     ssh_host="$target"
     ;;
 esac
 [[ "$ssh_host" =~ ^[A-Za-z0-9._:-]+$ ]] \
   || die "invalid target hostname/IP: '$ssh_host'"
+
+deploy_host="$ssh_host"
+if ! is_ip "$ssh_host" && resolved="$(resolve_tailnet_host "$ssh_host" || true)" && [ -n "$resolved" ]; then
+  info "resolved $ssh_host to Tailscale IP $resolved"
+  deploy_host="$resolved"
+fi
+ssh_target="$ssh_user@$deploy_host"
 
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" \
   || die "run this from inside the nixos repo (not a git checkout)"
@@ -57,7 +96,7 @@ fi
 hardware_imports="$(printf '%s' "$facts" \
   | jq -r '.hardware | map("    ../../modules/hardware/\(.).nix") | join("\n")')"
 
-info "creating hosts/$hostname (profile: $profile, deploy host: $ssh_host)..."
+info "creating hosts/$hostname (profile: $profile, deploy host: $deploy_host)..."
 mkdir -p "$host_dir"
 
 cat > "$host_dir/default.nix" <<'NIX'
@@ -126,7 +165,7 @@ cat > "$host_dir/meta.nix" <<NIX
 
   deploy = {
     enable = true;
-    hostname = "$ssh_host";
+    hostname = "$deploy_host";
     sshUser = "root";
   };
 }
