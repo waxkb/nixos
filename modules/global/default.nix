@@ -8,10 +8,35 @@
 {
   imports = [
     ./bcachefs.nix
+    ./blink-cmp.nix
     ./boot.nix
+    ./btop.nix
+    ./ccache.nix
+    ./curl.nix
+    ./fzf.nix
+    ./gcc.nix
+    ./git.nix
+    ./infisical.nix
+    ./iwd.nix
+    ./jq.nix
     ./locale.nix
+    ./neovim.nix
     ./network.nix
+    ./nh.nix
     ./opts.nix
+    ./pkg-config.nix
+    ./ripgrep.nix
+    ./starship.nix
+    ./stdenv-cc.nix
+    ./stow.nix
+    ./tailscale.nix
+    ./tree-sitter.nix
+    ./unzip.nix
     ./users.nix
+    ./wget.nix
+    ./wl-clipboard.nix
+    ./yazi.nix
+    ./zoxide.nix
+    ./zsh.nix
   ];
 }
