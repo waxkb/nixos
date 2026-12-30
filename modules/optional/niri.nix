@@ -1,9 +1,10 @@
 # description: Niri scrollable-tiling Wayland compositor
-# requires: desktop
 {
   ...
 }:
 {
+  imports = [ ./desktop.nix ];
+
   programs.niri.enable = true;
   programs.niri.useNautilus = false;
 }

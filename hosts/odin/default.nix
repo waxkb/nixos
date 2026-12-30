@@ -3,8 +3,9 @@
 }:
 {
   imports = [
-    ./hardware-configuration.nix
     ./configuration.nix
+    ./disks.nix
+    ./hardware.nix
     ./modules.nix
   ];
 }

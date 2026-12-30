@@ -1,5 +1,4 @@
 # description: Steam and GameMode
-# requires: desktop
 {
   config,
   lib,
@@ -8,6 +7,8 @@
   ...
 }:
 {
+  imports = [ ./desktop.nix ];
+
   programs.steam = {
     enable = true;
     extraCompatPackages = with pkgs; [

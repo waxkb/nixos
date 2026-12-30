@@ -18,6 +18,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     fenix = {
       url = "github:nix-community/fenix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -111,16 +116,72 @@
       hosts = lib.genAttrs hostNames mkHost;
 
       deployedHosts = lib.filterAttrs (_: host: host.meta.deploy.enable or false) hosts;
+
+      # Minimal systems baked into the installer ISO. After the ISO lays one
+      # down and the machine reboots, the real host configuration is pushed
+      # from the workstation with `deploy .#<host>`.
+      bootstrapGeneric = lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ ./modules/installer/bootstrap.nix ];
+        specialArgs = { inherit inputs; };
+      };
+
+      bootstrapMacbook = lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ ./modules/installer/bootstrap-macbook.nix ];
+        specialArgs = { inherit inputs; };
+      };
+
+      installerIso = lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ ./modules/installer/iso.nix ];
+        specialArgs = {
+          inherit inputs self;
+          bootstraps = {
+            generic = bootstrapGeneric.config.system.build.toplevel;
+            macbook = bootstrapMacbook.config.system.build.toplevel;
+          };
+        };
+      };
+
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
     in
     {
-      nixosConfigurations = lib.mapAttrs (_: host: host.config) hosts;
+      nixosConfigurations = lib.mapAttrs (_: host: host.config) hosts // {
+        bootstrap = bootstrapGeneric;
+        bootstrap-macbook = bootstrapMacbook;
+        installer-iso = installerIso;
+      };
 
-      packages.x86_64-linux.default = inputs.fenix.packages.x86_64-linux.minimal.toolchain;
+      packages.x86_64-linux = {
+        default = inputs.fenix.packages.x86_64-linux.minimal.toolchain;
+
+        iso = installerIso.config.system.build.isoImage;
+
+        # Workstation-side helper: pulls the installer's machine facts from a
+        # freshly bootstrapped host and scaffolds hosts/<name>/ in this repo.
+        new-host = pkgs.writeShellScriptBin "new-host" ''
+          export PATH="${
+            lib.makeBinPath [
+              pkgs.coreutils
+              pkgs.gnused
+              pkgs.git
+              pkgs.jq
+              pkgs.openssh
+            ]
+          }:$PATH"
+          ${builtins.readFile ./installer/new-host.sh}
+        '';
+      };
 
       deploy.nodes = lib.mapAttrs' (
         name: host:
         lib.nameValuePair name {
           hostname = host.meta.deploy.hostname or name;
+          sshOpts = [
+            "-o"
+            "StrictHostKeyChecking=accept-new"
+          ];
           profiles.system = {
             sshUser = host.meta.deploy.sshUser;
             user = "root";

@@ -1,11 +1,12 @@
 # description: Noctalia Wayland desktop shell
-# requires: desktop
 {
   pkgs,
   inputs,
   ...
 }:
 {
+  imports = [ ./desktop.nix ];
+
   nixpkgs.overlays = [ inputs.noctalia.overlays.default ];
 
   environment.systemPackages = [ pkgs.noctalia ];

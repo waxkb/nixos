@@ -1,5 +1,4 @@
 # description: greetd + tuigreet login manager
-# requires: niri
 {
   config,
   lib,
@@ -8,6 +7,8 @@
   ...
 }:
 {
+  imports = [ ./niri.nix ];
+
   # greetd owns tty1, so getty must not be started there.
   systemd.services."getty@tty1".enable = false;
 

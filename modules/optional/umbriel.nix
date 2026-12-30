@@ -1,5 +1,4 @@
 # description: Umbriel Wayland compositor
-# requires: desktop
 {
   config,
   lib,
@@ -8,7 +7,10 @@
   ...
 }:
 {
-  imports = [ inputs.umbriel.nixosModules.default ];
+  imports = [
+    ./desktop.nix
+    inputs.umbriel.nixosModules.default
+  ];
 
   programs.umbriel.enable = true;
 

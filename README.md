@@ -1,40 +1,117 @@
 # nixos
 
-Personal NixOS flake. Hosts are discovered automatically; optional software
-is one module per file under `modules/optional/`.
+Personal NixOS flake. Hosts are discovered automatically, optional software
+is one module per file under `modules/optional/`, and installation + updates
+are driven from a workstation.
 
 ## Layout
 
 ```text
-flake.nix                 # auto-discovers hosts/, builds deploy.nodes from meta.nix
+flake.nix                 # hosts, deploy.nodes, installer ISO, bootstrap systems, new-host
+build.sh                  # nix build .#iso
+installer/
+  install.sh              # runs on the live ISO: partition + install bootstrap
+  new-host.sh             # workstation helper: reads facts, scaffolds hosts/<name>/
 hosts/<name>/
-  default.nix             # imports hardware + configuration + modules
-  configuration.nix       # host identity, filesystems, stateVersion
-  hardware-configuration.nix
-  modules.nix             # selected hardware + optional modules
+  default.nix             # imports configuration + disks + hardware + modules
+  configuration.nix       # host identity, stateVersion, timezone, keyboard, extras
+  disks.nix               # disko layout (device + swap size)
+  hardware.nix            # cpu/gpu/laptop/macbook modules
+  modules.nix             # profile + extra optional modules
   meta.nix                # architecture and deploy-rs settings
-modules/global/           # non-optional system base
-modules/hardware/         # CPU/GPU/laptop/macbook modules
-modules/optional/         # everything that can be added or left out
+lib/
+  disko-devices.nix       # single partition layout shared by hosts and installer
+  disko-layout.nix        # NixOS glue: disko devices + by-label mounts
+modules/
+  global/                 # non-optional system base
+  hardware/               # CPU/GPU/laptop/macbook modules (shared with the ISO)
+  optional/               # everything that can be added or left out
+  profiles/               # minimal, desktop, workstation bundles
+  installer/              # live ISO, generic + MacBook bootstrap, disko CLI config
 ```
 
-A host is added or removed simply by creating/removing its directory; there is
-no host list in `flake.nix` to edit.
+A host is added or removed by creating/removing its directory; there is no
+host list in `flake.nix`. Hostname defaults to the directory name.
 
-## Optional modules
+## Profiles
 
-The installer discovers modules by listing `modules/optional/*.nix`, so adding
-a new file is enough to make it selectable. Optional metadata is read from the
-first comment lines:
+New hosts pick one of three profiles in `modules/profiles/`:
 
-```nix
-# description: Short text shown in the installer prompt
-# requires: another-module   # comma-separated, auto-included if selected
-# installer-default: yes     # optional; defaults to no
-```
+- `minimal` — base system only (`modules/global`).
+- `desktop` — shared GUI + CLI workstation stack for laptops and desktops.
+- `workstation` — `desktop` plus the heavier extra tools.
 
-Cohesive feature modules (for example `desktop.nix`, `pipewire.nix`,
-`fonts.nix`) sit alongside per-application modules.
+Add anything else directly to the host's `modules.nix` by importing
+`../../modules/optional/<name>.nix`. Modules can also declare their own
+`imports` (e.g. `greetd` pulls in `niri`, which pulls in `desktop`).
+
+## Installation (bootstrap + deploy-rs)
+
+The old workflow compiled the full host configuration on the target machine.
+Now the ISO only installs a tiny prebuilt bootstrap system (included in the
+ISO store), and the real host config is pushed from the workstation:
+
+1. Build and write the ISO (from this repo):
+
+   ```sh
+   ./build.sh                 # nix build .#iso, result/iso/*.iso
+   ```
+
+   The ISO includes bcachefs, b43 Wi-Fi firmware + modules for mid-2012
+   MacBooks, the `install.sh` script, the shared disko layout, and two
+   prebuilt bootstrap closures (generic UEFI and MacBook).
+
+2. Boot the ISO on the target, connect to the network if it has no Ethernet
+   (e.g. `nmcli device wifi connect <ssid> password <pw>`; on MacBooks allow
+   ~10s after boot for b43 firmware), then run:
+
+   ```sh
+   sudo bash /etc/nixos-installer/install.sh
+   ```
+
+   It prompts for hostname, laptop/desktop, timezone, keyboard, profile,
+   passwords and the target disk; detects CPU/GPU/Apple hardware; partitions
+   and formats with disko (`lib/disko-devices.nix`); copies the bootstrap
+   closure from the ISO and installs it with `nixos-install --system` (no
+   local build); sets passwords; copies active NetworkManager Wi-Fi profiles
+   and clones/stows dotfiles; and records machine facts in
+   `/etc/nixos-installer/facts.json`.
+
+3. Reboot the target. It boots the bootstrap system: SSH with your existing
+   root keys from `modules/global/users.nix`, no desktop, no heavy packages.
+
+4. From your workstation in this repo, pull the facts into a new host:
+
+   ```sh
+   nix run .#new-host -- root@<target-ip>
+   ```
+
+   This reads `/etc/nixos-installer/facts.json`, writes
+   `hosts/<hostname>/{default,configuration,disks,hardware,modules,meta}.nix`,
+   and commits them so the flake can see them.
+
+5. Optionally edit `hosts/<hostname>/modules.nix`, then deploy:
+
+   ```sh
+   deploy .#<hostname>
+   ```
+
+   deploy-rs builds the full host configuration **on the workstation** and
+   copies the closure to the target; the target only activates it. Later
+   updates are just `deploy .#<hostname>`.
+
+`meta.nix` defaults `deploy.hostname` to the IP used for `new-host`; change it
+to a stable address (e.g. Tailscale) when convenient. Hosts with
+`deploy.enable = false` are still usable via `nixos-rebuild --flake`; only
+hosts with `deploy.enable = true` become `deploy.nodes.<name>`.
+
+## Secrets
+
+Password hashes are no longer committed to `hosts/*/configuration.nix`. The
+installer sets `root` and `max` passwords during install (`chpasswd` on the
+target); NixOS's default mutable users leaves them alone on activation. Use
+`passwd` / `passwd max` on the host to change them. SSH access is key-only via
+`modules/global/users.nix`.
 
 ## deploy-rs
 
@@ -51,40 +128,28 @@ Cohesive feature modules (for example `desktop.nix`, `pipewire.nix`,
 }
 ```
 
-Only hosts with `deploy.enable = true` become `deploy.nodes.<name>`. The flake
-still runs `deployChecks`.
-
-## Installer
-
-The installer lives in the companion ISO repo (`~/iso/install.sh`) and is baked
-into the live image. It prompts for system information, detects CPU/GPU/laptop
-hardware, loops through every optional module, optionally registers the host
-with deploy-rs, and commits the new `hosts/<name>/` directory so Nix flakes can
-see it.
+`deploy.nodes` also passes `-o StrictHostKeyChecking=accept-new` so the first
+deploy to a freshly bootstrapped host accepts its new SSH host key.
 
 ## Formatting
 
 Nix files are formatted with `nixfmt`. Lists wrapped in
 `# keep-sorted start` / `# keep-sorted end` comments are also sorted by
-[keep-sorted](https://github.com/google/keep-sorted), which keeps the host
-module lists alphabetical without reordering the rest of the file.
+[keep-sorted](https://github.com/google/keep-sorted), which keeps module lists
+and flake inputs alphabetical.
 
 ```sh
-nix fmt            # keep-sorted + nixfmt over all Nix files
-nix flake check    # includes a keep-sorted --mode=lint check
+nix fmt
+nix flake check           # includes deployChecks and keep-sorted --mode=lint
 ```
-
-`nix fmt` skips the generated `hardware-configuration.nix` files. To keep a
-new list sorted automatically, wrap its entries in the same markers. For a
-plain list, keep it contiguous: blank lines and section headers inside a block
-are moved around by the sorter (the flake `inputs` block uses
-`block=yes newline_separated=yes` to allow blank lines between entries).
 
 ## Common commands
 
 ```sh
-sudo nixos-rebuild switch --flake .#<host>   # e.g. odin, hoenir
+./build.sh                                   # build installer ISO
+nix run .#new-host -- root@<ip>              # scaffold a bootstrapped host
+deploy .#<host>                              # deploy hosts with deploy.enable
+sudo nixos-rebuild switch --flake .#<host>   # local/legacy rebuild
 nh os switch .#<host>
-deploy .#odin                               # only hosts with deploy.enable
 nix flake check
 ```
