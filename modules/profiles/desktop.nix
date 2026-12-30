@@ -4,6 +4,7 @@
     # keep-sorted start
     ../../modules/optional/bibata-cursors.nix
     ../../modules/optional/broot.nix
+    ../../modules/optional/deploy-rs.nix
     ../../modules/optional/desktop.nix
     ../../modules/optional/direnv.nix
     ../../modules/optional/fast.nix

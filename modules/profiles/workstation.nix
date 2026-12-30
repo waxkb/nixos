@@ -6,7 +6,6 @@
     # keep-sorted start
     ../../modules/optional/activate-linux.nix
     ../../modules/optional/astyle.nix
-    ../../modules/optional/deploy-rs.nix
     ../../modules/optional/distrobox.nix
     ../../modules/optional/envfs.nix
     ../../modules/optional/file.nix
