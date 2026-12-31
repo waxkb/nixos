@@ -1,9 +1,6 @@
 # description: Latest mainline Linux kernel
 {
-  config,
-  lib,
   pkgs,
-  inputs,
   ...
 }:
 {

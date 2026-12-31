@@ -4,5 +4,6 @@
   ...
 }:
 {
-  programs.kdeconnect.enable = lib.mkDefault false;
+  # Selecting this module means "turn KDE Connect on".
+  programs.kdeconnect.enable = lib.mkDefault true;
 }

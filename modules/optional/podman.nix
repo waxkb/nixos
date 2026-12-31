@@ -1,9 +1,5 @@
 # description: Podman containers with Docker compatibility
 {
-  config,
-  lib,
-  pkgs,
-  inputs,
   ...
 }:
 {

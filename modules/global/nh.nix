@@ -1,9 +1,5 @@
 # description: nh NixOS helper with automatic cleaning
 {
-  config,
-  lib,
-  pkgs,
-  inputs,
   ...
 }:
 {

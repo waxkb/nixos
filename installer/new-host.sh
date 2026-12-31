@@ -53,6 +53,8 @@ case "$target" in
     ssh_host="$target"
     ;;
 esac
+[[ "$ssh_user" =~ ^[A-Za-z0-9._-]+$ ]] \
+  || die "invalid SSH user: '$ssh_user'"
 [[ "$ssh_host" =~ ^[A-Za-z0-9._:-]+$ ]] \
   || die "invalid target hostname/IP: '$ssh_host'"
 
@@ -61,15 +63,41 @@ if ! is_ip "$ssh_host" && resolved="$(resolve_tailnet_host "$ssh_host" || true)"
   info "resolved $ssh_host to Tailscale IP $resolved"
   deploy_host="$resolved"
 fi
+# The resolved host lands in meta.nix (deploy.hostname); same charset rules.
+[[ "$deploy_host" =~ ^[A-Za-z0-9._:-]+$ ]] \
+  || die "invalid resolved deploy hostname/IP: '$deploy_host'"
 ssh_target="$ssh_user@$deploy_host"
 
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" \
   || die "run this from inside the nixos repo (not a git checkout)"
 
+# The scaffold commit must use this repo/workstation's own git identity and
+# signing policy — no synthetic identity, no gpgsign override. Fail early
+# (before creating anything) if the workstation has none configured.
+git -C "$repo_root" config user.name >/dev/null \
+  || die "git user.name is not set on this workstation; set it before scaffolding"
+git -C "$repo_root" config user.email >/dev/null \
+  || die "git user.email is not set on this workstation; set it before scaffolding"
+
 info "reading machine facts from $ssh_target..."
 facts="$(ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$ssh_target" \
   'cat /etc/nixos-installer/facts.json')" \
   || die "could not read /etc/nixos-installer/facts.json from $ssh_target (is it booted into the bootstrap system? are your SSH keys authorized?)"
+
+# facts.json fields are interpolated into generated .nix files below, so
+# every field is type- and charset-checked (mirroring install.sh's prompt
+# validation) before it can reach a heredoc. A value containing '"', '$',
+# '{' or similar must never survive into hosts/<name>/*.nix.
+printf '%s' "$facts" | jq -e . >/dev/null 2>&1 \
+  || die "facts.json from $ssh_target is not valid JSON"
+printf '%s' "$facts" | jq -e '
+  (.hostname | type == "string") and (.form | type == "string")
+  and (.timezone | type == "string") and (.keyboard | type == "string")
+  and (.profile | type == "string") and (.stateVersion | type == "string")
+  and (.disk | type == "string") and (.swapSize | type == "string")
+  and (.hardware | type == "array") and (.hardware | all(type == "string"))
+' >/dev/null \
+  || die "facts.json from $ssh_target is missing fields or has non-string field types"
 
 fact() { printf '%s' "$facts" | jq -r "$1"; }
 
@@ -84,6 +112,16 @@ swap_size="$(fact .swapSize)"
 
 [[ "$hostname" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] \
   || die "invalid hostname in facts.json: '$hostname'"
+case "$form" in
+  laptop|desktop) ;;
+  *) die "invalid form in facts.json: '$form'" ;;
+esac
+[[ "$timezone" =~ ^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$ ]] \
+  || die "invalid timezone in facts.json: '$timezone'"
+[[ "$keyboard" =~ ^[A-Za-z0-9,_-]+$ ]] \
+  || die "invalid keyboard layout in facts.json: '$keyboard'"
+[[ "$state_version" =~ ^[0-9]+\.[0-9]+$ ]] \
+  || die "invalid stateVersion in facts.json: '$state_version'"
 case "$(printf '%s' "$profile" | tr '[:upper:]' '[:lower:]')" in
   minimal) profile="minimal" ;;
   desktop) profile="desktop" ;;
@@ -91,7 +129,20 @@ case "$(printf '%s' "$profile" | tr '[:upper:]' '[:lower:]')" in
   roboticslaptop) profile="roboticsLaptop" ;;
   *) die "invalid profile in facts.json: '$profile'" ;;
 esac
-[ -n "$disk" ] || die "missing disk in facts.json"
+[[ "$disk" =~ ^/dev/[A-Za-z0-9._/-]+$ ]] \
+  || die "invalid disk in facts.json: '$disk'"
+case "$disk" in
+  *loop*|*ram*|*sr[0-9]*|*dm-*) die "refusing disk from facts.json: $disk" ;;
+esac
+# Empty means no swap (desktop); installer only ever emits "<n>G".
+[[ -z "$swap_size" || "$swap_size" =~ ^[0-9]+[KMGT]$ ]] \
+  || die "invalid swapSize in facts.json: '$swap_size'"
+while IFS= read -r hw; do
+  [[ "$hw" =~ ^[a-z0-9][a-z0-9-]*$ ]] \
+    || die "invalid hardware module in facts.json: '$hw'"
+  [ -f "$repo_root/modules/hardware/$hw.nix" ] \
+    || die "unknown hardware module in facts.json: '$hw' (no modules/hardware/$hw.nix)"
+done < <(printf '%s' "$facts" | jq -r '.hardware[]')
 
 host_dir="$repo_root/hosts/$hostname"
 if [ -e "$host_dir" ]; then
@@ -171,15 +222,14 @@ cat > "$host_dir/meta.nix" <<NIX
   deploy = {
     enable = true;
     hostname = "$deploy_host";
-    sshUser = "root";
+    sshUser = "$ssh_user";
   };
 }
 NIX
 
 info "committing hosts/$hostname so the flake sees it..."
 git -C "$repo_root" add "hosts/$hostname"
-git -C "$repo_root" -c user.name=new-host -c user.email=new-host@localhost \
-  -c commit.gpgsign=false commit -m "add $hostname via installer" -- "hosts/$hostname"
+git -C "$repo_root" commit -m "add $hostname via installer" -- "hosts/$hostname"
 
 printf '\n'
 info "Created hosts/$hostname ($form, profile: $profile)."

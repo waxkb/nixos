@@ -41,7 +41,7 @@ let
       });
 in
 {
-  imports = [ ./ccache.nix ];
-
+  # ccache comes from modules/global/ccache.nix (programs.ccache above);
+  # it used to live alongside this module as ./ccache.nix.
   environment.systemPackages = [ betelgeuse ];
 }

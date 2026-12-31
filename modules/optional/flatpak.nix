@@ -1,9 +1,5 @@
 # description: Flatpak support
 {
-  config,
-  lib,
-  pkgs,
-  inputs,
   ...
 }:
 {

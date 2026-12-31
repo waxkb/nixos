@@ -1,8 +1,5 @@
 # description: manic-systems nixos-core module
 {
-  config,
-  lib,
-  pkgs,
   inputs,
   ...
 }:

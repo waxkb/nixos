@@ -1,9 +1,5 @@
 # description: Tailscale mesh VPN
 {
-  config,
-  lib,
-  pkgs,
-  inputs,
   ...
 }:
 {

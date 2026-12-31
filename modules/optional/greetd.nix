@@ -1,9 +1,7 @@
 # description: greetd + tuigreet login manager
 {
-  config,
   lib,
   pkgs,
-  inputs,
   ...
 }:
 {

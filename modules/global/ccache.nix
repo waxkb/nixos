@@ -1,9 +1,6 @@
 # description: ccache compiler cache
 {
   config,
-  lib,
-  pkgs,
-  inputs,
   ...
 }:
 {

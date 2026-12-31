@@ -1,10 +1,7 @@
 # description: Userspace console (kmscon) on tty1, replacing getty/Linux VTs
 # note: owns tty1, so it must not be combined with a display manager (greetd)
 {
-  config,
   lib,
-  pkgs,
-  inputs,
   ...
 }:
 {

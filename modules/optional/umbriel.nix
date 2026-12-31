@@ -1,8 +1,5 @@
 # description: Umbriel Wayland compositor
 {
-  config,
-  lib,
-  pkgs,
   inputs,
   ...
 }:

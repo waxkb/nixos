@@ -1,6 +1,5 @@
 # Live installer ISO. Build with `nix build .#iso` from the repo root.
 {
-  lib,
   pkgs,
   inputs,
   bootstraps,

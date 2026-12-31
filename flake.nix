@@ -184,7 +184,7 @@
             "StrictHostKeyChecking=accept-new"
           ];
           profiles.system = {
-            sshUser = host.meta.deploy.sshUser;
+            sshUser = host.meta.deploy.sshUser or "root";
             user = "root";
             path = deploy-rs.lib.${host.meta.system}.activate.nixos host.config;
           };

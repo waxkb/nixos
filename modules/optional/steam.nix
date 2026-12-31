@@ -1,9 +1,6 @@
 # description: Steam and GameMode
 {
-  config,
-  lib,
   pkgs,
-  inputs,
   ...
 }:
 {

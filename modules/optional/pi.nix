@@ -1,7 +1,5 @@
 # description: pi coding agent
 {
-  config,
-  lib,
   pkgs,
   inputs,
   ...

@@ -1,9 +1,6 @@
 # description: Fonts and fontconfig defaults
 {
-  config,
-  lib,
   pkgs,
-  inputs,
   ...
 }:
 {

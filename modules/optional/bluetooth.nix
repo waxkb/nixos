@@ -4,14 +4,16 @@
   ...
 }:
 {
+  # Selecting this module means "turn bluetooth on" (mkDefault so
+  # modules/hardware/laptop.nix can still mkForce it off on laptops).
   hardware.bluetooth = {
-    enable = lib.mkDefault false;
-    powerOnBoot = lib.mkDefault false;
+    enable = lib.mkDefault true;
+    powerOnBoot = lib.mkDefault true;
     settings = {
       General = {
         Experimental = true;
       };
     };
   };
-  services.blueman.enable = lib.mkDefault false;
+  services.blueman.enable = lib.mkDefault true;
 }

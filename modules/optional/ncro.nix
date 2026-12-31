@@ -1,8 +1,5 @@
 # description: ncro Nix binary cache proxy
 {
-  config,
-  lib,
-  pkgs,
   inputs,
   ...
 }:

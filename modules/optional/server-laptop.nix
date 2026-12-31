@@ -1,9 +1,5 @@
 # description: Laptop-as-server power/lid policy
 {
-  config,
-  lib,
-  pkgs,
-  inputs,
   ...
 }:
 {

@@ -1,9 +1,6 @@
 # description: YubiKey and smartcard support
 {
-  config,
-  lib,
   pkgs,
-  inputs,
   ...
 }:
 {
