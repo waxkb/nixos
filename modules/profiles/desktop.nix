@@ -6,7 +6,6 @@
     ../../modules/optional/broot.nix
     ../../modules/optional/deploy-rs.nix
     ../../modules/optional/desktop.nix
-    ../../modules/optional/direnv.nix
     ../../modules/optional/fast.nix
     ../../modules/optional/fonts.nix
     ../../modules/optional/foot.nix
