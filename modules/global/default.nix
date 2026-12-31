@@ -13,7 +13,6 @@
     ./btop.nix
     ./ccache.nix
     ./curl.nix
-    ./direnv.nix
     ./fzf.nix
     ./gcc.nix
     ./git.nix
