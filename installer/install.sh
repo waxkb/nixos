@@ -15,8 +15,9 @@
 #      (nothing is compiled on the target), sets passwords, and copies Wi-Fi
 #      profiles + dotfiles onto the target.
 #
-# After rebooting into the bootstrap system, it joins the tailnet on first
-# boot (approve the login URL printed on its console), then run from a
+# After rebooting into the bootstrap system, log in on its console and join
+# the tailnet with the `tailscale up ... --qr` command printed at first boot,
+# then run from a
 # workstation:
 #   nix run .#new-host -- root@<hostname-or-tailscale-ip>
 #   deploy .#<hostname>
@@ -487,9 +488,9 @@ umount -R /mnt || warn "could not unmount everything under /mnt; unmount manuall
 
 printf '\n'
 info "DONE. Installed bootstrap for '$HOSTNAME' ($FORM) onto $DISK."
-info "Reboot, remove the ISO, and wait for the bootstrap to join the tailnet on"
-info "first boot; approve the login URL printed on its console (or check with"
-info "journalctl -u tailscale-join). It prints its Tailscale IP once joined."
+info "Reboot, remove the ISO, log in on the target's console on first boot and"
+info "join the tailnet with the 'tailscale up --hostname=$HOSTNAME --qr' command"
+info "printed there (or run tailscale ip -4 afterwards to get its Tailscale IP)."
 info "Then on your workstation run:"
 info "  nix run .#new-host -- root@<hostname-or-tailscale-ip>"
 info "  deploy .#${HOSTNAME}"

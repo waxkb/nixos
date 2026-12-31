@@ -81,12 +81,12 @@ ISO store), and the real host config is pushed from the workstation:
 
 3. Reboot the target. It boots the bootstrap system: SSH with your existing
    root keys from `modules/global/users.nix`, no desktop, no heavy packages.
-   On first boot (10s after boot) the `tailscale-join` timer runs
-   `tailscale up --hostname=<hostname from facts.json>`, printing an
-   interactive login URL on the target's console (also visible with
-   `journalctl -u tailscale-join`). Approve it on your phone/laptop; the unit
-   retries automatically until approval succeeds, then prints the Tailscale
-   IP and the `new-host` command to run next.
+   On first boot (10s after boot) the `tailscale-join` timer prints — but does
+   not run — the join command on the target's console:
+   `tailscale up --hostname=<hostname from facts.json> --qr`. Log in on the
+   console and run it yourself. Then get the Tailscale IP with
+   `tailscale ip -4` (the unit also prints the IP and `new-host` command if you
+   check `journalctl -u tailscale-join` after joining).
 
 4. From your workstation in this repo, pull the facts into a new host:
 

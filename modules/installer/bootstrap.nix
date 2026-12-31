@@ -71,18 +71,9 @@
         exit 0
       fi
 
-      while :; do
-        printf '[tailscale-join] joining tailnet as %s — open the login URL below on your phone/laptop\n' "$host"
-        if timeout 600 tailscale up --hostname="$host"; then
-          break
-        fi
-        printf '[tailscale-join] tailscale up did not complete; retrying in 15s\n'
-        sleep 15
-      done
-
-      ip="$(tailscale ip -4)"
-      printf '[tailscale-join] Tailscale IP: %s\n' "$ip"
-      printf '[tailscale-join] next on your workstation: nix run .#new-host -- root@%s\n' "$ip"
+      printf '[tailscale-join] not joined yet — log in on this console and run:\n'
+      printf '[tailscale-join]   tailscale up --hostname=%s --qr\n' "$host"
+      printf '[tailscale-join] then check the IP with: tailscale ip -4\n'
     '';
   };
 }
