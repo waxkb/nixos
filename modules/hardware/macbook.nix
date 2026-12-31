@@ -45,6 +45,16 @@
   # SMC-driven fan control.
   services.mbpfan.enable = true;
 
+  # Dual-GPU MacBookPros (10,1) leave the EFI simple-framebuffer (simpledrm)
+  # registered on the unbound NVIDIA dGPU, and Apple firmware marks that dGPU
+  # as boot_vga=1 while the panel is wired to the Intel iGPU (boot_vga=0).
+  # wlroots' DRM autodiscovery puts the boot_vga card first, so it selects the
+  # simpledrm card as primary, EGL finds no hardware driver there, and the
+  # compositor dies with "Software rendering detected" / "Failed to initialize
+  # EGL context". Pin wlroots (umbriel, sway) to the iGPU's stable by-path
+  # node. The by-path link is udev-managed and independent of card numbering.
+  environment.sessionVariables.WLR_DRM_DEVICES = "/dev/dri/by-path/pci-0000:00:02.0-card";
+
   # FaceTime HD camera is deliberately left out: it needs the out-of-tree
   # facetimehd module plus facetimehd-firmware/calibration, and the module
   # does not track current kernels, so it would break builds.

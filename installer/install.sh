@@ -152,13 +152,13 @@ detect_cpu() {
 HAVE_NVIDIA=0
 HAVE_AMD=0
 HAVE_INTEL=0
+# Match PCI vendor IDs rather than driver words: "VGA compatible controller"
+# contains "ati" and used to enable gpu-amd on every machine with a VGA output.
 detect_gpus() {
-  local gpu_lc
   GPU_PCI="$(lspci -nn 2>/dev/null | grep -iE 'vga|3d|display' || true)"
-  gpu_lc="$(printf '%s' "$GPU_PCI" | tr '[:upper:]' '[:lower:]')"
-  case "$gpu_lc" in *nvidia*) HAVE_NVIDIA=1 ;; esac
-  case "$gpu_lc" in *amd*|*ati*|*radeon*) HAVE_AMD=1 ;; esac
-  case "$gpu_lc" in *intel*) HAVE_INTEL=1 ;; esac
+  case "$GPU_PCI" in *"[10de:"*) HAVE_NVIDIA=1 ;; esac
+  case "$GPU_PCI" in *"[1002:"*) HAVE_AMD=1 ;; esac
+  case "$GPU_PCI" in *"[8086:"*) HAVE_INTEL=1 ;; esac
 }
 
 # Apple hardware (MacBookPro9,1 / 10,1 and friends) gets modules/hardware/
