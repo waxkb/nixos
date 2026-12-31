@@ -15,35 +15,55 @@
       # The NixOS module generates defcfg itself, so don't add one below.
       config = ''
         (defsrc
-          lctl lmet rctl
+          lctl lmet rctl lalt ralt
         )
 
         (defalias
-          ;; Ctrl behaves normally unless the other Ctrl is physically held
-          l-on  (switch
-                  ((input real rctl)) (layer-switch remapped) break
-                  () lctl break)
-          r-on  (switch
-                  ((input real lctl)) (layer-switch remapped) break
-                  () rctl break)
+          ;; A modifier behaves normally unless its opposite-hand twin is
+          ;; physically held. Holding both Ctrls or both Alts switches to the
+          ;; remapped layer, where the Windows key sends Left Ctrl + Left Alt.
+          lctl-on  (switch
+                     ((input real rctl)) (layer-switch remapped) break
+                     () lctl break)
+          rctl-on  (switch
+                     ((input real lctl)) (layer-switch remapped) break
+                     () rctl break)
+          lalt-on  (switch
+                     ((input real ralt)) (layer-switch remapped) break
+                     () lalt break)
+          ralt-on  (switch
+                     ((input real lalt)) (layer-switch remapped) break
+                     () ralt break)
 
-          l-off (switch
-                  ((input real rctl)) (layer-switch base) break
-                  () lctl break)
-          r-off (switch
-                  ((input real lctl)) (layer-switch base) break
-                  () rctl break)
+          ;; Releasing either member of the held pair returns to the base
+          ;; layer, unless the other pair is still held.
+          lctl-off (switch
+                     ((and (input real lalt) (input real ralt))) (layer-switch remapped) break
+                     ((input real rctl)) (layer-switch base) break
+                     () lctl break)
+          rctl-off (switch
+                     ((and (input real lalt) (input real ralt))) (layer-switch remapped) break
+                     ((input real lctl)) (layer-switch base) break
+                     () rctl break)
+          lalt-off (switch
+                     ((and (input real lctl) (input real rctl))) (layer-switch remapped) break
+                     ((input real ralt)) (layer-switch base) break
+                     () lalt break)
+          ralt-off (switch
+                     ((and (input real lctl) (input real rctl))) (layer-switch remapped) break
+                     ((input real lalt)) (layer-switch base) break
+                     () ralt break)
 
           ;; Windows key sends Left Ctrl + Left Alt
           ca (multi lctl lalt)
         )
 
         (deflayer base
-          @l-on lmet @r-on
+          @lctl-on lmet @rctl-on @lalt-on @ralt-on
         )
 
         (deflayer remapped
-          @l-off @ca @r-off
+          @lctl-off @ca @rctl-off @lalt-off @ralt-off
         )
       '';
     };
