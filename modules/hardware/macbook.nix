@@ -51,9 +51,13 @@
   # wlroots' DRM autodiscovery puts the boot_vga card first, so it selects the
   # simpledrm card as primary, EGL finds no hardware driver there, and the
   # compositor dies with "Software rendering detected" / "Failed to initialize
-  # EGL context". Pin wlroots (umbriel, sway) to the iGPU's stable by-path
-  # node. The by-path link is udev-managed and independent of card numbering.
-  environment.sessionVariables.WLR_DRM_DEVICES = "/dev/dri/by-path/pci-0000:00:02.0-card";
+  # EGL context". wlroots splits WLR_DRM_DEVICES on ':', so the udev by-path link
+  # (pci-0000:00:02.0-card) is unusable there; create a colon-free stable alias
+  # for the Intel iGPU card and point wlroots (umbriel, sway) at it instead.
+  services.udev.extraRules = ''
+    SUBSYSTEM=="drm", KERNEL=="card*", ENV{ID_PATH}=="pci-0000:00:02.0", SYMLINK+="dri/igpu"
+  '';
+  environment.sessionVariables.WLR_DRM_DEVICES = "/dev/dri/igpu";
 
   # FaceTime HD camera is deliberately left out: it needs the out-of-tree
   # facetimehd module plus facetimehd-firmware/calibration, and the module
