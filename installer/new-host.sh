@@ -84,8 +84,13 @@ swap_size="$(fact .swapSize)"
 
 [[ "$hostname" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] \
   || die "invalid hostname in facts.json: '$hostname'"
-[[ "$profile" =~ ^(minimal|desktop|workstation)$ ]] \
-  || die "invalid profile in facts.json: '$profile'"
+case "$(printf '%s' "$profile" | tr '[:upper:]' '[:lower:]')" in
+  minimal) profile="minimal" ;;
+  desktop) profile="desktop" ;;
+  workstation) profile="workstation" ;;
+  roboticslaptop) profile="roboticsLaptop" ;;
+  *) die "invalid profile in facts.json: '$profile'" ;;
+esac
 [ -n "$disk" ] || die "missing disk in facts.json"
 
 host_dir="$repo_root/hosts/$hostname"

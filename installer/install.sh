@@ -251,9 +251,14 @@ done
 
 PROFILE=""
 while true; do
-  ask "profile (minimal, desktop, workstation)" PROFILE "desktop"
-  PROFILE="$(printf '%s' "$PROFILE" | tr '[:upper:]' '[:lower:]')"
-  case "$PROFILE" in minimal|desktop|workstation) break ;; *) printf "answer 'minimal', 'desktop' or 'workstation'\n" ;; esac
+  ask "profile (minimal, desktop, workstation, roboticsLaptop)" PROFILE "desktop"
+  case "$(printf '%s' "$PROFILE" | tr '[:upper:]' '[:lower:]')" in
+    minimal) PROFILE="minimal"; break ;;
+    desktop) PROFILE="desktop"; break ;;
+    workstation) PROFILE="workstation"; break ;;
+    roboticslaptop) PROFILE="roboticsLaptop"; break ;;
+    *) printf "answer 'minimal', 'desktop', 'workstation' or 'roboticsLaptop'\n" ;;
+  esac
 done
 
 ROOT_PW=""

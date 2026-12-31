@@ -26,7 +26,7 @@ modules/
   global/                 # non-optional system base
   hardware/               # CPU/GPU/laptop/macbook modules (shared with the ISO)
   optional/               # everything that can be added or left out
-  profiles/               # minimal, desktop, workstation bundles
+  profiles/               # minimal, desktop, workstation, roboticsLaptop bundles
   installer/              # live ISO, generic + MacBook bootstrap, disko CLI config
 ```
 
@@ -35,11 +35,13 @@ host list in `flake.nix`. Hostname defaults to the directory name.
 
 ## Profiles
 
-New hosts pick one of three profiles in `modules/profiles/`:
+New hosts pick one of four profiles in `modules/profiles/`:
 
 - `minimal` — base system only (`modules/global`).
 - `desktop` — shared GUI + CLI workstation stack for laptops and desktops.
 - `workstation` — `desktop` plus the heavier extra tools.
+- `roboticsLaptop` — window-manager/GUI stack only for the robotics laptop;
+development stays on odin via rex.
 
 Add anything else directly to the host's `modules.nix` by importing
 `../../modules/optional/<name>.nix`. Modules can also declare their own
