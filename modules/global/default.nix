@@ -22,6 +22,7 @@
     ./opts.nix
     ./pkg-config.nix
     ./ripgrep.nix
+    ./ssh.nix
     ./starship.nix
     ./stdenv-cc.nix
     ./stow.nix
