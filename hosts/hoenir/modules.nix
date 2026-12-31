@@ -1,5 +1,5 @@
 {
   imports = [
-    ../../modules/profiles/desktop.nix
+    ../../modules/profiles/roboticsLaptop.nix
   ];
 }
