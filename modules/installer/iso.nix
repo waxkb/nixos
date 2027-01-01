@@ -52,6 +52,7 @@
     git
     iw # wireless debugging (b43 on MacBooks)
     gptfdisk # sgdisk
+    openssh # ssh-keygen (explicit: install.sh generates the user's key)
     openssl # openssl passwd -6
     parted # partprobe
     pciutils # lspci

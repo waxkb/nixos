@@ -12,8 +12,14 @@
 #      facts on the target (/etc/nixos-installer/facts.json).
 #   3. Partitions and formats the disk with the shared disko layout.
 #   4. Installs a prebuilt minimal bootstrap NixOS from the ISO's store
-#      (nothing is compiled on the target), sets passwords, and copies Wi-Fi
-#      profiles + dotfiles onto the target.
+#      (nothing is compiled on the target), sets passwords, optionally
+#      generates an ed25519 SSH key for max on the target (prompted; say no
+#      for headless servers), and copies Wi-Fi profiles + dotfiles onto the
+#      target.
+#
+# The user's public key (if generated) is recorded in facts.json; the
+# workstation-side `new-host` helper adds it to the trusted keys list in
+# modules/global/ssh.nix.
 #
 # After rebooting into the bootstrap system, log in on its console and join
 # the tailnet with the `tailscale up ... --qr` command printed at first boot,
@@ -182,7 +188,7 @@ detect_apple() {
 [ "$(id -u)" -eq 0 ] || die "run as root (sudo bash install.sh)"
 [ -d /sys/firmware/efi ] || die "no UEFI detected (/sys/firmware/efi missing). BIOS installs are not supported"
 for t in disko nix nixos-install nixos-enter readlink lsblk lspci mount umount \
-         sgdisk sync stow git sed grep awk; do
+         sgdisk sync stow git sed grep awk ssh-keygen; do
   need_cmd "$t"
 done
 command -v mkpasswd >/dev/null 2>&1 || command -v openssl >/dev/null 2>&1 \
@@ -419,6 +425,27 @@ if ! nixos-enter --root /mnt --silent -c \
 fi
 rm -f "$PW_FILE"
 
+# ---------- user SSH key ----------
+USER_PUBKEY=""
+if ask_yn "generate a new ed25519 SSH key for max on this machine? (say no for headless servers you only SSH into)" y; then
+  info "generating ed25519 SSH key for max..."
+  install -d -m 0755 /mnt/home/max
+  install -d -m 0700 /mnt/home/max/.ssh
+  rm -f /mnt/home/max/.ssh/id_ed25519 /mnt/home/max/.ssh/id_ed25519.pub
+  ssh-keygen -t ed25519 -N "" -C "maxwellr2028@gmail.com" \
+    -f /mnt/home/max/.ssh/id_ed25519 >/dev/null
+  chmod 600 /mnt/home/max/.ssh/id_ed25519
+  chmod 644 /mnt/home/max/.ssh/id_ed25519.pub
+  chown_as_max /mnt/home/max/.ssh
+  USER_PUBKEY="$(cat /mnt/home/max/.ssh/id_ed25519.pub)"
+  # The pubkey is interpolated into facts.json below, so reject anything
+  # unexpected before it can reach the JSON (or, later, the repo).
+  [[ "$USER_PUBKEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ [A-Za-z0-9@._+-]+)?$ ]] \
+    || die "ssh-keygen produced an unexpected public key: $USER_PUBKEY"
+else
+  info "skipping SSH key generation (no private key for max on this host)"
+fi
+
 # ---------- stateVersion for the generated host ----------
 STATEVER="$(nixos-version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1 || true)"
 if ! [[ "$STATEVER" =~ ^[0-9]+\.[0-9]+$ ]]; then STATEVER="$STATE_FALLBACK"; fi
@@ -442,7 +469,8 @@ install -d -m 0755 /mnt/etc/nixos-installer
     [ "$i" -gt 0 ] && printf ', '
     printf '"%s"' "${HARDWARE_MODULES[$i]}"
   done
-  printf ']\n'
+  printf '],\n'
+  printf '  "userPubkey": "%s"\n' "$USER_PUBKEY"
   printf '}\n'
 } > /mnt/etc/nixos-installer/facts.json
 chmod 0644 /mnt/etc/nixos-installer/facts.json

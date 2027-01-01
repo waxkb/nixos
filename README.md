@@ -72,15 +72,18 @@ ISO store), and the real host config is pushed from the workstation:
    ```
 
    It prompts for hostname, laptop/desktop, timezone, keyboard, profile,
-   passwords and the target disk; detects CPU/GPU/Apple hardware; partitions
+   passwords, whether to generate a new ed25519 SSH key for `max` on the
+   target (default yes; answer no for headless servers you only SSH into),
+   and the target disk; detects CPU/GPU/Apple hardware; partitions
    and formats with disko (`lib/disko-devices.nix`); copies the bootstrap
    closure from the ISO and installs it with `nixos-install --system` (no
    local build); sets passwords; copies active NetworkManager Wi-Fi profiles
    and clones/stows dotfiles; and records machine facts in
-   `/etc/nixos-installer/facts.json`.
+   `/etc/nixos-installer/facts.json` (including the new key's public half as
+   `userPubkey`, empty when key generation was skipped).
 
 3. Reboot the target. It boots the bootstrap system: SSH with your existing
-   root keys from `modules/global/users.nix`, no desktop, no heavy packages.
+   root keys from `modules/global/ssh.nix`, no desktop, no heavy packages.
    On first boot (10s after boot) the `tailscale-join` timer prints — but does
    not run — the join command on the target's console:
    `tailscale up --hostname=<hostname from facts.json> --qr`. Log in on the
@@ -102,7 +105,8 @@ ISO store), and the real host config is pushed from the workstation:
    deploys working from anywhere as long as MagicDNS resolves it.
    It reads `/etc/nixos-installer/facts.json`, writes
    `hosts/<hostname>/{default,configuration,disks,hardware,modules,meta}.nix`,
-   and commits them so the flake can see them.
+   adds the host's public key (if any) to the trusted keys list in
+   `modules/global/ssh.nix`, and commits them so the flake can see them.
 
 5. Optionally edit `hosts/<hostname>/modules.nix`, then deploy:
 
@@ -129,7 +133,12 @@ Password hashes are no longer committed to `hosts/*/configuration.nix`. The
 installer sets `root` and `max` passwords during install (`chpasswd` on the
 target); NixOS's default mutable users leaves them alone on activation. Use
 `passwd` / `passwd max` on the host to change them. SSH access is key-only via
-`modules/global/users.nix`.
+`modules/global/ssh.nix`.
+
+The installer may also generate a private ed25519 key for `max` on the target
+(prompted, default yes). The private key stays on that machine
+(`~/.ssh/id_ed25519`); only its public half is recorded in `facts.json` and
+committed to `modules/global/ssh.nix` by `new-host`.
 
 ## deploy-rs
 

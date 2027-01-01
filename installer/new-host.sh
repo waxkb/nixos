@@ -59,6 +59,7 @@ printf '%s' "$facts" | jq -e '
   and (.profile | type == "string") and (.stateVersion | type == "string")
   and (.disk | type == "string") and (.swapSize | type == "string")
   and (.hardware | type == "array") and (.hardware | all(type == "string"))
+  and ((.userPubkey // "") | type == "string")
 ' >/dev/null \
   || die "facts.json from $ssh_target is missing fields or has non-string field types"
 
@@ -72,6 +73,7 @@ profile="$(fact .profile)"
 state_version="$(fact .stateVersion)"
 disk="$(fact .disk)"
 swap_size="$(fact .swapSize)"
+user_pubkey="$(fact '.userPubkey // ""')"
 
 [[ "$hostname" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] \
   || die "invalid hostname in facts.json: '$hostname'"
@@ -106,6 +108,13 @@ while IFS= read -r hw; do
   [ -f "$repo_root/modules/hardware/$hw.nix" ] \
     || die "unknown hardware module in facts.json: '$hw' (no modules/hardware/$hw.nix)"
 done < <(printf '%s' "$facts" | jq -r '.hardware[]')
+
+# Empty when the installer skipped key generation (headless servers);
+# otherwise it is interpolated into modules/global/ssh.nix below.
+if [ -n "$user_pubkey" ]; then
+  [[ "$user_pubkey" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ [A-Za-z0-9@._+-]+)?$ ]] \
+    || die "invalid userPubkey in facts.json: '$user_pubkey'"
+fi
 
 host_dir="$repo_root/hosts/$hostname"
 if [ -e "$host_dir" ]; then
@@ -191,11 +200,38 @@ cat > "$host_dir/meta.nix" <<NIX
 NIX
 
 info "committing hosts/$hostname so the flake sees it..."
-git -C "$repo_root" add "hosts/$hostname"
-git -C "$repo_root" commit -m "add $hostname via installer" -- "hosts/$hostname"
+commit_paths=("hosts/$hostname")
+
+ssh_nix="$repo_root/modules/global/ssh.nix"
+if [ -n "$user_pubkey" ]; then
+  [ -f "$ssh_nix" ] || die "missing $ssh_nix; cannot register the new host's SSH key"
+  key_bits="$(printf '%s' "$user_pubkey" | awk '{ print $1 " " $2 }')"
+  if grep -qF "$key_bits" "$ssh_nix"; then
+    info "SSH key for $hostname is already trusted in modules/global/ssh.nix"
+  else
+    info "adding $hostname's SSH public key to modules/global/ssh.nix..."
+    tmp="$(mktemp "$ssh_nix.XXXXXX")"
+    awk -v line="    \"$user_pubkey\" # $hostname" '
+      /keys = \[/ { inkeys = 1 }
+      inkeys && $0 == "  ];" { print line; inkeys = 0 }
+      { print }
+    ' "$ssh_nix" > "$tmp"
+    grep -qF "$key_bits" "$tmp" \
+      || { rm -f "$tmp"; die "could not locate the keys list in modules/global/ssh.nix"; }
+    mv "$tmp" "$ssh_nix"
+    commit_paths+=("modules/global/ssh.nix")
+  fi
+fi
+
+git -C "$repo_root" add "${commit_paths[@]}"
+git -C "$repo_root" commit -m "add $hostname via installer" -- "${commit_paths[@]}"
 
 printf '\n'
 info "Created hosts/$hostname ($form, profile: $profile)."
 info "Next:"
 printf '  1. Review hosts/%s/modules.nix and add any extra optional modules.\n' "$hostname"
-printf '  2. deploy .#%s\n' "$hostname"
+if [ -n "$user_pubkey" ]; then
+  printf '  2. deploy .#%s (its SSH key is now trusted in modules/global/ssh.nix).\n' "$hostname"
+else
+  printf '  2. deploy .#%s\n' "$hostname"
+fi
