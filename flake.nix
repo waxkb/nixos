@@ -168,7 +168,6 @@
               pkgs.git
               pkgs.jq
               pkgs.openssh
-              pkgs.tailscale
             ]
           }:$PATH"
           ${builtins.readFile ./installer/new-host.sh}

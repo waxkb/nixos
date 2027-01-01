@@ -94,12 +94,12 @@ ISO store), and the real host config is pushed from the workstation:
    nix run .#new-host -- root@<hostname-or-tailscale-ip>
    ```
 
-   Pass either the Tailscale hostname (resolved from the workstation's
-   `tailscale status --json`, so the `tailscale` CLI must be installed on the
-   workstation) or the literal `100.x.y.z` IP printed on the target's console.
-   A LAN IP still works if the workstation is on that LAN. When a hostname
-   resolves, `new-host` uses the Tailscale IP both for SSH and for
-   `deploy.hostname` in `meta.nix`, so later deploys work from anywhere.
+   Pass the MagicDNS hostname from step 3 (the short name or FQDN — it
+   matches the hostname registered with `tailscale up --hostname=...`),
+   or an IP (the `100.x.y.z` from the target's console, or a LAN IP if the
+   workstation is on that LAN). Whatever you pass is used both for SSH and
+   for `deploy.hostname` in `meta.nix`, so passing the hostname keeps later
+   deploys working from anywhere as long as MagicDNS resolves it.
    It reads `/etc/nixos-installer/facts.json`, writes
    `hosts/<hostname>/{default,configuration,disks,hardware,modules,meta}.nix`,
    and commits them so the flake can see them.
@@ -114,10 +114,14 @@ ISO store), and the real host config is pushed from the workstation:
    copies the closure to the target; the target only activates it. Later
    updates are just `deploy .#<hostname>`.
 
-`meta.nix` sets `deploy.hostname` to the target used by `new-host` — normally
-the stable Tailscale IP, or a LAN IP if you used one. Hosts with
-`deploy.enable = false` are still usable via `nixos-rebuild --flake`; only
-hosts with `deploy.enable = true` become `deploy.nodes.<name>`.
+`meta.nix` may set `deploy.hostname` to override the deploy target; when it
+is omitted, deploy-rs uses the host directory name (`deploy.nodes.<name>`'s
+`hostname` defaults to `name`), which matches the host's Tailscale MagicDNS
+hostname. Set it explicitly to a `100.x.y.z`/LAN IP or an FQDN (e.g.
+`host.tailXXXX.ts.net`) if MagicDNS short names are not resolvable where you
+deploy from. Hosts with `deploy.enable = false` are still usable via
+`nixos-rebuild --flake`; only hosts with `deploy.enable = true` become
+`deploy.nodes.<name>`.
 
 ## Secrets
 
@@ -136,16 +140,20 @@ target); NixOS's default mutable users leaves them alone on activation. Use
   system = "x86_64-linux";
   deploy = {
     enable = true;
-    hostname = "100.x.y.z";
     sshUser = "root";
   };
 }
 ```
 
-`new-host` writes the resolved Tailscale IP here so `deploy` reaches the host
-over the tailnet from anywhere; a LAN IP works when you are on that LAN.
-`deploy.nodes` also passes `-o StrictHostKeyChecking=accept-new` so the first
-deploy to a freshly bootstrapped host accepts its new SSH host key.
+With `hostname` omitted, `deploy.nodes.<name>.hostname` falls back to the
+host directory name, which resolves via Tailscale MagicDNS (`ssh root@hoenir`
+style) when the host joined the tailnet with the matching
+`tailscale up --hostname=<name>`. Add `hostname = "100.x.y.z";` (or an FQDN)
+to override. `deploy.nodes` also passes `-o StrictHostKeyChecking=accept-new`
+so the first deploy to a freshly bootstrapped host accepts its new SSH host
+key — note that switching a node from an IP to a hostname means the first
+deploy under the new name is a fresh trust-on-first-use entry in
+`~/.ssh/known_hosts`.
 
 ## Formatting
 

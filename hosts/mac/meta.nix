@@ -3,7 +3,6 @@
 
   deploy = {
     enable = true;
-    hostname = "100.78.30.111";
     sshUser = "root";
   };
 }
